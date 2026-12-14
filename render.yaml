@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: barbersoft-demo
+    runtime: docker
+    plan: free
+    region: oregon
+    healthCheckPath: /login
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: FLASK_DEBUG
+        value: "false"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: TRUSTED_PROXY_HOPS
+        value: "1"
+      - key: SESSION_COOKIE_SECURE
+        value: "true"
+      - key: HSTS_ENABLED
+        value: "true"
+      - key: APP_CURRENCY_SYMBOL
+        value: "L."
+      - key: BUSINESS_NAME
+        value: "BarberSoft Demo"
+      - key: BARBERSOFT_DEMO_MODE
+        value: "true"

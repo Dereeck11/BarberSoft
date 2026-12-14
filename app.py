@@ -296,6 +296,26 @@ def inicializar_db():
             servicios_demo
         )
 
+    # Modo demostración opcional (Docker / nube pública): siembra cuenta demo y barberos solo si la BD está vacía
+    if env_flag('BARBERSOFT_DEMO_MODE', False):
+        cursor.execute("SELECT COUNT(*) as count FROM clientes")
+        if cursor.fetchone()['count'] == 0:
+            demo_pwd = os.environ.get('BARBERSOFT_DEMO_PASSWORD', 'DemoBarber2026!')
+            cursor.execute(
+                "INSERT INTO clientes (nombre_completo, telefono, correo, contraseña, rol) VALUES (?, ?, ?, ?, ?)",
+                ('Administrador Demo', '+504 0000-0000', 'admin@barbersoft.demo', generate_password_hash(demo_pwd), 'admin')
+            )
+            cursor.execute(
+                "INSERT INTO clientes (nombre_completo, telefono, correo, contraseña, rol) VALUES (?, ?, ?, ?, ?)",
+                ('Carlos Cliente Demo', '+504 0000-0001', 'cliente@barbersoft.demo', generate_password_hash(demo_pwd), 'cliente')
+            )
+        cursor.execute("SELECT COUNT(*) as count FROM barberos")
+        if cursor.fetchone()['count'] == 0:
+            cursor.executemany(
+                "INSERT INTO barberos (nombre_barbero, especialidad) VALUES (?, ?)",
+                [('Mateo Cruz', 'Fade & Barba Clásica'), ('Luis Hernández', 'Corte Ejecutivo & Diseño')]
+            )
+
     conn.commit()
     conn.close()
 

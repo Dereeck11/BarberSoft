@@ -1,0 +1,22 @@
+services:
+  barbersoft:
+    build: .
+    container_name: barbersoft_web
+    ports:
+      - "8000:8000"
+    environment:
+      APP_ENV: production
+      FLASK_DEBUG: "false"
+      SECRET_KEY: "${SECRET_KEY:-dev-change-this-secret-key-before-deploying}"
+      SESSION_COOKIE_SECURE: "false"
+      HSTS_ENABLED: "false"
+      TRUSTED_PROXY_HOPS: "0"
+      APP_CURRENCY_SYMBOL: "L."
+      BUSINESS_NAME: "BarberSoft Demo"
+      BARBERSOFT_DEMO_MODE: "true"
+    volumes:
+      - barbersoft_data:/app/backups
+    restart: unless-stopped
+
+volumes:
+  barbersoft_data:

@@ -66,6 +66,16 @@ Al ejecutarse por primera vez, `inicializar_db()` crea automáticamente `barbers
 
 > Para despliegue detrás de WSGI (`gunicorn`) + proxy inverso con TLS y automatización de respaldos diarios, consulta [DEPLOYMENT.md](DEPLOYMENT.md).
 
+### Despliegue Rápido con Docker o Render (Gratis)
+
+```bash
+docker compose up --build
+# Abre http://localhost:8000/login
+# Credenciales demo (cuando BARBERSOFT_DEMO_MODE=true): admin@barbersoft.demo / DemoBarber2026!
+```
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Dereeck11/BarberSoft)
+
 ---
 
 ## Autor

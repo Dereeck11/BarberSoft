@@ -26,3 +26,22 @@ jobs:
 
       - name: Run automated OWASP & backup/restore smoke tests
         run: python -m unittest discover -s tests -v
+
+  docker-build-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build production Docker image and test container health
+        run: |
+          docker build -t barbersoft:ci .
+          docker run -d --name barbersoft_ci -p 8000:8000 \
+            -e SECRET_KEY=ci-test-secret-key-0123456789 \
+            -e SESSION_COOKIE_SECURE=false \
+            -e HSTS_ENABLED=false \
+            -e BARBERSOFT_DEMO_MODE=true \
+            barbersoft:ci
+          sleep 3
+          curl -fsSI http://127.0.0.1:8000/login | grep -i "X-Frame-Options: DENY"
+          docker rm -f barbersoft_ci
