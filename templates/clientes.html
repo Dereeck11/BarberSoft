@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}Clientes - BarberSoft{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-lg-5">
+    <!-- Header de Sección V18 -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="badge badge-sky"><i class="fas fa-users me-1"></i> Cartera de Clientes</span>
+                <span class="text-muted small">• Total: {{ total_rows }}</span>
+            </div>
+            <h2 class="text-white fw-bold mb-1" style="font-size: 1.75rem; letter-spacing: -0.02em;">Gestión de Clientes</h2>
+            <p class="text-muted small mb-0">Base de datos de caballeros registrados, membresías y canales de contacto.</p>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <form method="GET" class="search-wrapper-modern server-search">
+                <i class="fas fa-search"></i>
+                <input type="search" id="searchInput" name="q" value="{{ search_query }}" placeholder="Buscar por nombre, correo o teléfono..." aria-label="Buscar clientes">
+            </form>
+            <a href="{{ url_for('exportar_csv', tipo='clientes') }}" class="btn-subtle text-nowrap"><i class="fas fa-file-csv"></i> CSV</a>
+            <a href="{{ url_for('nuevo_cliente') }}" class="btn-amber text-nowrap">
+                <i class="fas fa-plus"></i> Nuevo Cliente
+            </a>
+        </div>
+    </div>
+
+    <!-- Contenedor Principal de la Tabla -->
+    <div class="glass-card p-4">
+        <div class="table-responsive">
+            <table class="table-modern" id="clientesTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Cliente</th>
+                        <th>Teléfono</th>
+                        <th>Correo Electrónico</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in clientes %}
+                    <tr>
+                        <td><span class="font-monospace text-muted">#{{ c.id_cliente }}</span></td>
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="client-avatar-v18" style="background: rgba(56, 189, 248, 0.1); border-color: rgba(56, 189, 248, 0.25); color: #38bdf8;">
+                                    {{ c.nombre_completo[0]|upper }}
+                                </div>
+                                <div>
+                                    <div class="fw-bold text-white">{{ c.nombre_completo }}</div>
+                                    <span class="badge badge-zinc" style="font-size: 0.7rem;">VIP Activo</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="text-secondary">
+                                <i class="fas fa-phone me-2 text-muted small"></i>{{ c.telefono or 'No registrado' }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="text-secondary">
+                                <i class="fas fa-envelope me-2 text-muted small"></i>{{ c.correo }}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <div class="d-flex justify-content-center gap-2">
+                                <button type="button" class="btn-subtle py-1 px-3" data-bs-toggle="modal" data-bs-target="#editModal{{ c.id_cliente }}">
+                                    <i class="fas fa-pen-to-square text-sky"></i> Editar
+                                </button>
+                                <button type="button" class="btn-subtle py-1 px-3" data-bs-toggle="modal" data-bs-target="#deleteModal{{ c.id_cliente }}">
+                                    <i class="fas fa-trash text-rose"></i> Eliminar
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Modal Editar Cliente -->
+                    <div class="modal fade" id="editModal{{ c.id_cliente }}" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content glass-card p-2" style="background: #121215; border: 1px solid rgba(255, 255, 255, 0.12);">
+                                <form method="POST" action="{{ url_for('editar_cliente', id_cliente=c.id_cliente) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <div class="modal-header border-0 pb-0">
+                                        <h5 class="modal-title text-white fw-bold">
+                                            <i class="fas fa-user-pen text-amber me-2"></i>Editar Cliente #{{ c.id_cliente }}
+                                        </h5>
+                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body text-start">
+                                        <div class="mb-3">
+                                            <label class="form-label-modern">Nombre Completo</label>
+                                            <input type="text" name="nombre_completo" class="form-control-modern" value="{{ c.nombre_completo }}" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label-modern">Teléfono</label>
+                                            <input type="text" name="telefono" class="form-control-modern" value="{{ c.telefono }}">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label-modern">Correo Electrónico</label>
+                                            <input type="email" name="correo" class="form-control-modern" value="{{ c.correo }}" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label-modern">Nueva Contraseña (Opcional)</label>
+                                            <input type="password" name="contraseña" class="form-control-modern" placeholder="Mínimo 12 caracteres; en blanco para mantenerla" minlength="12" autocomplete="new-password">
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer border-0 pt-0">
+                                        <button type="button" class="btn-subtle" data-bs-dismiss="modal">Cancelar</button>
+                                        <button type="submit" class="btn-amber">Guardar Cambios</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Modal Eliminar Cliente -->
+                    <div class="modal fade" id="deleteModal{{ c.id_cliente }}" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content glass-card p-2" style="background: #121215; border: 1px solid rgba(239, 68, 68, 0.25);">
+                                <form method="POST" action="{{ url_for('eliminar_cliente', id_cliente=c.id_cliente) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <div class="modal-header border-0 pb-0">
+                                        <h5 class="modal-title text-rose fw-bold">
+                                            <i class="fas fa-triangle-exclamation me-2"></i>Eliminar Cliente
+                                        </h5>
+                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body text-start py-3">
+                                        <p class="text-secondary mb-1">¿Estás seguro de que deseas eliminar permanentemente a <strong>{{ c.nombre_completo }}</strong>?</p>
+                                        <small class="text-rose">Esta acción borrará sus citas y facturas vinculadas.</small>
+                                    </div>
+                                    <div class="modal-footer border-0 pt-0">
+                                        <button type="button" class="btn-subtle" data-bs-dismiss="modal">Cancelar</button>
+                                        <button type="submit" class="btn btn-danger py-2 px-3" style="border-radius: 10px;">Confirmar Eliminación</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include "_pagination.html" %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script nonce="{{ csp_nonce }}">
+    let searchTimer;
+    document.getElementById('searchInput').addEventListener('input', function() {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => this.form.requestSubmit(), 350);
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BarberSoft - Iniciar Sesión</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Core CSS (Cache Busting v2026.2) -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/barbersoft.css') }}?v=2026.2">
+    
+    <style>
+        body {
+            background-color: #070709;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(245, 158, 11, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(245, 158, 11, 0.05) 0%, transparent 40%),
+                linear-gradient(180deg, rgba(7, 7, 9, 0.85) 0%, rgba(9, 9, 11, 0.98) 100%),
+                url('https://images.unsplash.com/photo-1621605815971-fbc98d665033?q=80&w=2070&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Ambient Glow Effect */
+        .ambient-glow {
+            position: absolute;
+            width: 320px;
+            height: 320px;
+            background: radial-gradient(circle, rgba(245, 158, 11, 0.15) 0%, transparent 70%);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            filter: blur(50px);
+            z-index: 1;
+        }
+
+        /* Tarjeta Login Form V7 (Glassmorphism de alta precisión) */
+        .login-card-v7 {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 440px;
+            background: rgba(18, 18, 22, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 40px 36px;
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.85), 0 0 1px 1px rgba(255, 255, 255, 0.05);
+            animation: fadeInCard 0.6s ease-out;
+        }
+
+        @keyframes fadeInCard {
+            from { opacity: 0; transform: translateY(20px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Acentos angulares modernos en esquinas (Estilo V7) */
+        .corner-accent-tl, .corner-accent-br {
+            position: absolute;
+            width: 32px;
+            height: 32px;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        .corner-accent-tl {
+            top: 10px;
+            left: 10px;
+            border-top: 2px solid var(--amber-400);
+            border-left: 2px solid var(--amber-400);
+            border-top-left-radius: 14px;
+        }
+
+        .corner-accent-br {
+            bottom: 10px;
+            right: 10px;
+            border-bottom: 2px solid var(--amber-400);
+            border-right: 2px solid var(--amber-400);
+            border-bottom-right-radius: 14px;
+        }
+
+        .brand-logo-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            color: var(--amber-400);
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.15);
+        }
+
+        .login-title {
+            font-size: 1.875rem;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: -0.02em;
+            margin-bottom: 6px;
+        }
+
+        .login-subtitle {
+            color: #a1a1aa;
+            font-size: 0.875rem;
+            margin-bottom: 28px;
+            line-height: 1.4;
+        }
+
+        .input-group-v7 {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .input-group-v7 .form-label {
+            color: #d4d4d8;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 14px;
+            color: #71717a;
+            font-size: 0.95rem;
+            pointer-events: none;
+            transition: color 0.2s;
+        }
+
+        .form-control-v7 {
+            width: 100%;
+            background: rgba(24, 24, 27, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            color: #ffffff;
+            font-size: 0.9375rem;
+            padding: 13px 40px 13px 42px;
+            transition: all 0.25s ease;
+        }
+
+        .form-control-v7:focus {
+            background: rgba(30, 30, 35, 0.95);
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+            outline: none;
+        }
+
+        .form-control-v7:focus + .input-icon,
+        .input-wrapper:focus-within .input-icon {
+            color: #f59e0b;
+        }
+
+        .toggle-password-btn {
+            position: absolute;
+            right: 14px;
+            background: none;
+            border: none;
+            color: #71717a;
+            cursor: pointer;
+            padding: 4px;
+            font-size: 0.95rem;
+            transition: color 0.2s;
+        }
+
+        .toggle-password-btn:hover {
+            color: #f59e0b;
+        }
+
+        .remember-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            font-size: 0.8125rem;
+        }
+
+        .form-check-input-v7 {
+            background-color: rgba(24, 24, 27, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .form-check-input-v7:checked {
+            background-color: #f59e0b;
+            border-color: #f59e0b;
+        }
+
+        .btn-signin-v7 {
+            width: 100%;
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            color: #09090b !important;
+            font-weight: 700;
+            font-size: 0.9375rem;
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px -4px rgba(245, 158, 11, 0.4);
+        }
+
+        .btn-signin-v7:hover {
+            background: linear-gradient(135deg, #fcd34d 0%, #fbbf24 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px -4px rgba(245, 158, 11, 0.55);
+        }
+
+        .btn-signin-v7:active {
+            transform: translateY(0);
+        }
+
+        .badge-live-server {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            color: #fca5a5;
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-size: 0.8rem;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .security-footer {
+            margin-top: 24px;
+            text-align: center;
+            font-size: 0.75rem;
+            color: #71717a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+    </style>
+</head>
+<body>
+    <div class="ambient-glow"></div>
+
+    <div class="login-card-v7">
+        <div class="corner-accent-tl"></div>
+        <div class="corner-accent-br"></div>
+
+        <!-- Banner inteligente en caso de que abran el archivo con Live Server (puerto 5500) -->
+        <div class="badge-live-server" id="liveServerNotice">
+            <i class="fas fa-info-circle me-1 text-danger"></i>
+            <strong>Modo Vista Previa Detectado:</strong> Para iniciar sesión con la base de datos real, abre <a href="http://localhost:5000" class="text-white fw-bold text-decoration-underline">http://localhost:5000</a> en tu navegador.
+        </div>
+
+        <div class="text-center">
+            <div class="brand-logo-pill">
+                <i class="fas fa-scissors"></i>
+            </div>
+            <h1 class="login-title">
+                Welcome <span style="color: #fbbf24;">Back</span>
+            </h1>
+            <p class="login-subtitle">
+                Ingresa tus credenciales para acceder al sistema seguro
+            </p>
+        </div>
+
+        <!-- Alertas Dinámicas de Flask (Ocultas elegantemente si no hay error) -->
+        <div id="flashContainer">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category if category != 'error' else 'danger' }} py-2 px-3 text-center mb-3" style="border-radius: 10px; font-size: 0.8125rem;">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            {% if error %}
+                <div class="alert alert-danger py-2 px-3 text-center mb-3 d-flex align-items-center justify-content-center gap-2" style="border-radius: 10px; font-size: 0.8125rem;">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>{{ error }}</span>
+                </div>
+            {% endif %}
+        </div>
+
+        <form method="POST" action="{{ url_for('login') }}">
+            <!-- Token CSRF de Seguridad -->
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="input-group-v7">
+                <label class="form-label" for="emailInput">Correo Electrónico</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-envelope input-icon"></i>
+                    <input type="email" id="emailInput" name="correo" class="form-control-v7" 
+                           placeholder="admin@barbersoft.com" required autofocus autocomplete="email">
+                </div>
+            </div>
+
+            <div class="input-group-v7">
+                <label class="form-label" for="passwordInput">Contraseña</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-lock input-icon"></i>
+                    <input type="password" id="passwordInput" name="contraseña" class="form-control-v7" 
+                           placeholder="•••••••••" required autocomplete="current-password">
+                    <button type="button" class="toggle-password-btn" id="togglePasswordBtn" aria-label="Mostrar contraseña">
+                        <i class="fas fa-eye" id="toggleIcon"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="remember-row">
+                <div class="form-check d-flex align-items-center gap-2 mb-0">
+                    <input class="form-check-input form-check-input-v7" type="checkbox" id="rememberMe" checked>
+                    <label class="form-check-label text-muted cursor-pointer" for="rememberMe" style="font-size: 0.8125rem;">
+                        Recordar credenciales
+                    </label>
+                </div>
+                <span class="text-muted small">BarberSoft 2.0</span>
+            </div>
+
+            <button type="submit" class="btn-signin-v7">
+                <span>Acceder al Panel</span>
+                <i class="fas fa-arrow-right"></i>
+            </button>
+        </form>
+
+        <div class="security-footer">
+            <i class="fas fa-shield-halved text-warning"></i>
+            <span>Protegido con Cifrado Scrypt & OWASP Defense</span>
+        </div>
+    </div>
+
+    <script nonce="{{ csp_nonce }}">
+        // Toggle para mostrar/ocultar contraseña
+        const toggleBtn = document.getElementById('togglePasswordBtn');
+        const passInput = document.getElementById('passwordInput');
+        const toggleIcon = document.getElementById('toggleIcon');
+
+        if (toggleBtn && passInput) {
+            toggleBtn.addEventListener('click', function() {
+                const isPassword = passInput.type === 'password';
+                passInput.type = isPassword ? 'text' : 'password';
+                toggleIcon.className = isPassword ? 'fas fa-eye-slash' : 'fas fa-eye';
+            });
+        }
+
+        // Limpieza inteligente en caso de previsualización estática vía Live Server (Puerto 5500)
+        document.addEventListener('DOMContentLoaded', function() {
+            if (window.location.port === '5500' || window.location.protocol === 'file:') {
+                const notice = document.getElementById('liveServerNotice');
+                if (notice) notice.style.display = 'block';
+
+                // Limpiar si se visualiza estáticamente
+                const container = document.getElementById('flashContainer');
+                if (container && container.innerHTML.includes('{' + '%')) {
+                    container.innerHTML = '';
+                }
+            }
+        });
+    </script>
+</body>
+</html>

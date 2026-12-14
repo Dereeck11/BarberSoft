@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}BarberSoft - Management System{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts: Plus Jakarta Sans (Tipografía moderna estilo Apple / SF Pro) -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Design System CSS (Cache Busting v2026.10) -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/barbersoft.css') }}?v=2026.10">
+    
+    <style>
+        .user-status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            box-shadow: 0 0 10px #10b981;
+            animation: pulseDot 2s infinite ease-in-out;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(0.85); }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="{% if is_authenticated %}app-shell{% endif %}">
+    {% if is_authenticated %}
+    <div class="app-ambient" aria-hidden="true">
+        <span class="ambient-orb ambient-orb-one"></span>
+        <span class="ambient-orb ambient-orb-two"></span>
+        <span class="ambient-orb ambient-orb-three"></span>
+        <span class="ambient-glow"></span>
+    </div>
+    {% endif %}
+    {% if is_authenticated %}
+    <!-- APPLE STYLE NAVBAR (CAPSULA FLOTANTE ESMERILADA) -->
+    <div class="apple-nav-wrapper">
+        <nav class="apple-navbar d-flex align-items-center justify-content-between">
+            <!-- Brand Logo -->
+            <a class="apple-brand" href="{{ url_for('dashboard') }}">
+                <div class="apple-brand-icon">
+                    <i class="fas fa-scissors"></i>
+                </div>
+                <span>Barber<span class="apple-brand-wordmark-accent">Soft</span></span>
+            </a>
+
+            <!-- Menu Items Centrados -->
+            <div class="d-none d-xxl-flex align-items-center gap-1">
+                <a class="apple-nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}">
+                    <i class="fas fa-home"></i> Inicio
+                </a>
+                <a class="apple-nav-link {% if request.endpoint in ['clientes', 'nuevo_cliente'] %}active{% endif %}" href="{{ url_for('clientes') }}">
+                    <i class="fas fa-users"></i> Clientes
+                </a>
+                <a class="apple-nav-link {% if request.endpoint in ['barberos', 'nuevo_barbero'] %}active{% endif %}" href="{{ url_for('barberos') }}">
+                    <i class="fas fa-user-tie"></i> Barberos
+                </a>
+                <a class="apple-nav-link {% if request.endpoint in ['servicios', 'nuevo_servicio'] %}active{% endif %}" href="{{ url_for('servicios') }}">
+                    <i class="fas fa-scissors"></i> Servicios
+                </a>
+                <a class="apple-nav-link {% if request.endpoint in ['productos', 'nuevo_producto'] %}active{% endif %}" href="{{ url_for('productos') }}">
+                    <i class="fas fa-boxes"></i> Productos
+                </a>
+                <a class="apple-nav-link {% if request.endpoint in ['citas', 'nueva_cita'] %}active{% endif %}" href="{{ url_for('citas') }}">
+                    <i class="fas fa-calendar-check"></i> Citas
+                </a>
+                <a class="apple-nav-link {% if request.endpoint in ['facturas', 'nueva_factura', 'ver_factura'] %}active{% endif %}" href="{{ url_for('facturas') }}">
+                    <i class="fas fa-file-invoice-dollar"></i> Facturas
+                </a>
+                <a class="apple-nav-link {% if request.endpoint == 'reportes' %}active{% endif %}" href="{{ url_for('reportes') }}">
+                    <i class="fas fa-chart-pie"></i> Reportes
+                </a>
+                <a class="apple-nav-link {% if request.endpoint in ['usuarios', 'cambiar_rol_usuario'] %}active{% endif %}" href="{{ url_for('usuarios') }}">
+                    <i class="fas fa-user-shield"></i> Usuarios
+                </a>
+            </div>
+
+            <!-- Acciones Derecha: Spotlight Search + Perfil + Logout -->
+            <div class="d-flex align-items-center gap-2">
+                <!-- Apple Spotlight Trigger (Cmd+K / Ctrl+K) -->
+                <button type="button" class="btn-apple-spotlight" id="openSpotlightBtn" title="Búsqueda rápida (Ctrl + K)">
+                    <i class="fas fa-search"></i>
+                    <span class="d-none d-md-inline">Buscar</span>
+                    <kbd class="kbd-apple">⌘K</kbd>
+                </button>
+
+                <!-- Estado de Usuario -->
+                <div class="apple-user-chip d-none d-md-flex align-items-center gap-2 px-3 py-1 rounded-pill">
+                    <span class="user-status-dot"></span>
+                    <span class="apple-user-name text-white fw-semibold">{{ current_user_name }}</span>
+                    <span class="apple-role-pill">Admin</span>
+                </div>
+
+                <!-- Botón Salir -->
+                <form method="POST" action="{{ url_for('logout') }}" class="m-0">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn-apple-subtle py-1 px-3 text-rose" title="Cerrar Sesión">
+                        <i class="fas fa-sign-out-alt"></i> <span class="d-none d-sm-inline">Salir</span>
+                    </button>
+                </form>
+
+                <!-- Mobile Menu Button -->
+                <button class="btn-apple-subtle d-xxl-none py-1 px-2" type="button" data-bs-toggle="collapse" data-bs-target="#mobileMenu" aria-label="Menu">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Menu Desplegable Móvil -->
+        <div class="collapse d-xxl-none mt-2" id="mobileMenu">
+            <div class="apple-card p-3 d-flex flex-column gap-1">
+                <a class="apple-nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}">Inicio</a>
+                <a class="apple-nav-link {% if request.endpoint in ['clientes', 'nuevo_cliente'] %}active{% endif %}" href="{{ url_for('clientes') }}">Clientes</a>
+                <a class="apple-nav-link {% if request.endpoint in ['barberos', 'nuevo_barbero'] %}active{% endif %}" href="{{ url_for('barberos') }}">Barberos</a>
+                <a class="apple-nav-link {% if request.endpoint in ['servicios', 'nuevo_servicio'] %}active{% endif %}" href="{{ url_for('servicios') }}">Servicios</a>
+                <a class="apple-nav-link {% if request.endpoint in ['productos', 'nuevo_producto'] %}active{% endif %}" href="{{ url_for('productos') }}">Productos</a>
+                <a class="apple-nav-link {% if request.endpoint in ['citas', 'nueva_cita'] %}active{% endif %}" href="{{ url_for('citas') }}">Citas</a>
+                <a class="apple-nav-link {% if request.endpoint in ['facturas', 'nueva_factura'] %}active{% endif %}" href="{{ url_for('facturas') }}">Facturas</a>
+                <a class="apple-nav-link {% if request.endpoint == 'reportes' %}active{% endif %}" href="{{ url_for('reportes') }}">Reportes</a>
+                <a class="apple-nav-link {% if request.endpoint in ['usuarios', 'cambiar_rol_usuario'] %}active{% endif %}" href="{{ url_for('usuarios') }}"><i class="fas fa-user-shield me-2"></i>Usuarios</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- SPOTLIGHT SEARCH MODAL (APPLE MAC OS STYLE) -->
+    <div class="apple-spotlight-backdrop" id="appleSpotlight">
+        <div class="apple-spotlight-modal">
+            <div class="spotlight-input-wrap">
+                <i class="fas fa-search text-muted fs-5"></i>
+                <input type="text" class="spotlight-input" id="spotlightSearchInput" placeholder="Buscar módulos, clientes, citas, productos..." autofocus autocomplete="off">
+                <kbd class="kbd-apple">ESC</kbd>
+            </div>
+            <div class="spotlight-results" id="spotlightResults">
+                <a href="{{ url_for('dashboard') }}" class="spotlight-item">
+                    <div class="d-flex align-items-center gap-3">
+                        <i class="fas fa-home text-amber"></i>
+                        <span>Panel Principal (Dashboard)</span>
+                    </div>
+                    <span class="badge badge-zinc">Módulo</span>
+                </a>
+                <a href="{{ url_for('citas') }}" class="spotlight-item">
+                    <div class="d-flex align-items-center gap-3">
+                        <i class="fas fa-calendar-check text-amber"></i>
+                        <span>Agenda de Citas</span>
+                    </div>
+                    <span class="badge badge-zinc">Gestión</span>
+                </a>
+                <a href="{{ url_for('nueva_cita') }}" class="spotlight-item">
+                    <div class="d-flex align-items-center gap-3">
+                        <i class="fas fa-calendar-plus text-emerald"></i>
+                        <span>Agendar Nueva Cita</span>
+                    </div>
+                    <span class="badge badge-emerald">Acción Rápida</span>
+                </a>
+                <a href="{{ url_for('clientes') }}" class="spotlight-item">
+                    <div class="d-flex align-items-center gap-3">
+                        <i class="fas fa-users text-sky"></i>
+                        <span>Directorio de Clientes</span>
+                    </div>
+                    <span class="badge badge-zinc">Clientes</span>
+                </a>
+                <a href="{{ url_for('nuevo_cliente') }}" class="spotlight-item">
+                    <div class="d-flex align-items-center gap-3">
+                        <i class="fas fa-user-plus text-sky"></i>
+                        <span>Registrar Nuevo Cliente</span>
+                    </div>
+                    <span class="badge badge-sky">Acción Rápida</span>
+                </a>
+                <a href="{{ url_for('facturas') }}" class="spotlight-item">
+                    <div class="d-flex align-items-center gap-3">
+                        <i class="fas fa-file-invoice-dollar text-emerald"></i>
+                        <span>Historial de Facturación</span>
+                    </div>
+                    <span class="badge badge-zinc">Caja</span>
+                </a>
+                <a href="{{ url_for('nueva_factura') }}" class="spotlight-item">
+                    <div class="d-flex align-items-center gap-3">
+                        <i class="fas fa-cash-register text-emerald"></i>
+                        <span>Cobrar Turno / Nueva Factura</span>
+                    </div>
+                    <span class="badge badge-emerald">Acción Rápida</span>
+                </a>
+                <a href="{{ url_for('productos') }}" class="spotlight-item">
+                    <div class="d-flex align-items-center gap-3">
+                        <i class="fas fa-boxes text-purple"></i>
+                        <span>Inventario de Productos</span>
+                    </div>
+                    <span class="badge badge-zinc">Bodega</span>
+                </a>
+                <a href="{{ url_for('reportes') }}" class="spotlight-item">
+                    <div class="d-flex align-items-center gap-3">
+                        <i class="fas fa-chart-pie text-warning"></i>
+                        <span>Reportes y Analíticas</span>
+                    </div>
+                    <span class="badge badge-zinc">Finanzas</span>
+                </a>
+                <a href="{{ url_for('usuarios') }}" class="spotlight-item">
+                    <div class="d-flex align-items-center gap-3">
+                        <i class="fas fa-user-shield text-amber"></i>
+                        <span>Administración de usuarios</span>
+                    </div>
+                    <span class="badge badge-amber">Admin</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenedor Principal de la Página -->
+    <div class="page-content-wrapper flex-grow-1">
+        <!-- Notificaciones Flash Estilo Toast -->
+        <div class="container-fluid px-lg-5 mt-2">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="apple-card p-3 d-flex align-items-center justify-content-between mb-3 border-{{ 'success' if category == 'success' else ('danger' if category in ['error', 'danger'] else 'warning') }} border-opacity-50" role="alert" style="border-radius: 16px;">
+                            <div class="d-flex align-items-center gap-3">
+                                <i class="fas {% if category == 'success' %}fa-circle-check text-emerald{% elif category in ['error', 'danger'] %}fa-triangle-exclamation text-rose{% else %}fa-circle-info text-amber{% endif %} fs-5"></i>
+                                <span class="text-white fw-medium">{{ message }}</span>
+                            </div>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- Footer Apple Style -->
+    <footer class="py-4 text-center border-top border-dark border-opacity-50 mt-5">
+        <div class="container-fluid px-lg-5">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 text-muted small">
+                <div>© 2026 BarberSoft • Master Grooming Management</div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge badge-zinc">Apple Human Interface UX</span>
+                    <span class="badge badge-amber"><i class="fas fa-shield-check me-1"></i>Protegido con Scrypt</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Script de Apple Spotlight (⌘K / Ctrl+K) -->
+    <script nonce="{{ csp_nonce }}">
+        const spotlightModal = document.getElementById('appleSpotlight');
+        const spotlightTrigger = document.getElementById('openSpotlightBtn');
+        const spotlightInput = document.getElementById('spotlightSearchInput');
+        const spotlightResults = document.getElementById('spotlightResults');
+
+        function openSpotlight() {
+            if (spotlightModal) {
+                spotlightModal.style.display = 'flex';
+                spotlightInput.value = '';
+                filterSpotlight('');
+                setTimeout(() => spotlightInput.focus(), 50);
+            }
+        }
+
+        function closeSpotlight() {
+            if (spotlightModal) {
+                spotlightModal.style.display = 'none';
+            }
+        }
+
+        if (spotlightTrigger) {
+            spotlightTrigger.addEventListener('click', openSpotlight);
+        }
+
+        if (spotlightModal) {
+            spotlightModal.addEventListener('click', function(e) {
+                if (e.target === spotlightModal) closeSpotlight();
+            });
+        }
+
+        // Atajo de teclado: Cmd+K o Ctrl+K y Escape
+        document.addEventListener('keydown', function(e) {
+            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                if (spotlightModal.style.display === 'flex') {
+                    closeSpotlight();
+                } else {
+                    openSpotlight();
+                }
+            }
+            if (e.key === 'Escape' && spotlightModal && spotlightModal.style.display === 'flex') {
+                closeSpotlight();
+            }
+        });
+
+        // Filtrado en vivo de resultados de Spotlight
+        function filterSpotlight(query) {
+            const items = spotlightResults.querySelectorAll('.spotlight-item');
+            const q = query.toLowerCase().trim();
+            items.forEach(item => {
+                const text = item.textContent.toLowerCase();
+                item.style.display = text.includes(q) ? 'flex' : 'none';
+            });
+        }
+
+        if (spotlightInput) {
+            spotlightInput.addEventListener('input', function() {
+                filterSpotlight(this.value);
+            });
+        }
+
+        document.addEventListener('click', function(event) {
+            if (event.target.closest('[data-print-page]')) window.print();
+        });
+
+        document.querySelectorAll('.table-modern').forEach(table => {
+            const holder = document.createElement('div');
+            holder.className = 'table-density-control';
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'table-density-button';
+            let compact = false;
+            try { compact = localStorage.getItem('barbersoft-table-density') === 'compact'; } catch (_) {}
+            table.classList.toggle('is-compact', compact);
+            button.setAttribute('aria-pressed', String(compact));
+            button.innerHTML = compact ? '<i class="fas fa-expand-alt me-1"></i> Vista cómoda' : '<i class="fas fa-compress-alt me-1"></i> Vista compacta';
+            button.addEventListener('click', function() {
+                compact = !table.classList.contains('is-compact');
+                table.classList.toggle('is-compact', compact);
+                button.setAttribute('aria-pressed', String(compact));
+                button.innerHTML = compact ? '<i class="fas fa-expand-alt me-1"></i> Vista cómoda' : '<i class="fas fa-compress-alt me-1"></i> Vista compacta';
+                try { localStorage.setItem('barbersoft-table-density', compact ? 'compact' : 'comfortable'); } catch (_) {}
+            });
+            holder.appendChild(button);
+            table.parentElement.parentElement.insertBefore(holder, table.parentElement);
+        });
+
+        document.addEventListener('submit', function(event) {
+            const form = event.target.closest('form[data-role-confirm]');
+            if (form && !window.confirm(form.dataset.roleConfirm)) {
+                event.preventDefault();
+                return;
+            }
+
+            const statusForm = event.target.closest('form[data-ajax-status]');
+            if (statusForm) {
+                event.preventDefault();
+                if (statusForm.dataset.saving === 'true') return;
+                statusForm.dataset.saving = 'true';
+                const select = statusForm.querySelector('select');
+                const priorState = select.dataset.previousState || select.value;
+                select.disabled = true;
+                fetch(statusForm.action, {
+                    method: 'POST',
+                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                    body: new FormData(statusForm),
+                    credentials: 'same-origin'
+                }).then(async response => {
+                    const result = await response.json();
+                    if (!response.ok || !result.ok) throw new Error(result.error || 'No se pudo actualizar la cita.');
+                    select.dataset.previousState = result.estado;
+                    select.className = `appointment-status-select status-${result.estado}`;
+                    showAppNotice('Estado de la cita actualizado.', 'success');
+                }).catch(error => {
+                    select.value = priorState;
+                    showAppNotice(error.message, 'danger');
+                }).finally(() => {
+                    select.disabled = false;
+                    statusForm.dataset.saving = 'false';
+                });
+                return;
+            }
+
+            if (document.body.classList.contains('app-shell') && event.target.method === 'post' && event.target.dataset.preventDoubleSubmit !== 'false') {
+                if (event.target.dataset.saving === 'true') {
+                    event.preventDefault();
+                    return;
+                }
+                event.target.dataset.saving = 'true';
+                const button = event.submitter || event.target.querySelector('button[type="submit"]');
+                if (button) {
+                    button.disabled = true;
+                    button.classList.add('is-submitting');
+                    button.setAttribute('aria-busy', 'true');
+                    button.insertAdjacentHTML('afterbegin', '<i class="fas fa-circle-notch fa-spin submit-spinner" aria-hidden="true"></i> ');
+                }
+            }
+        });
+
+        document.querySelectorAll('[data-submit-on-change]').forEach(select => {
+            select.addEventListener('change', () => select.form.requestSubmit());
+        });
+
+        function showAppNotice(message, kind) {
+            const notice = document.createElement('div');
+            notice.className = `app-live-notice is-${kind}`;
+            notice.setAttribute('role', kind === 'danger' ? 'alert' : 'status');
+            const icon = document.createElement('i');
+            icon.className = kind === 'danger' ? 'fas fa-circle-exclamation' : 'fas fa-circle-check';
+            const text = document.createElement('span');
+            text.textContent = message;
+            notice.append(icon, text);
+            document.body.appendChild(notice);
+            window.setTimeout(() => notice.classList.add('is-visible'), 10);
+            window.setTimeout(() => notice.remove(), 4200);
+        }
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

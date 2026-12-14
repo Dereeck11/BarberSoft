@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Nuevo Barbero - BarberSoft{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="glass-card p-4 p-md-5 mx-auto" style="max-width: 540px;">
+        <div class="text-center mb-4">
+            <div class="d-inline-flex align-items-center justify-content-center p-3 rounded-circle mb-3" style="background: rgba(167, 139, 250, 0.1); color: #a78bfa; border: 1px solid rgba(167, 139, 250, 0.25);">
+                <i class="fas fa-user-tie fa-xl"></i>
+            </div>
+            <h2 class="text-white fw-bold mb-1" style="font-size: 1.6rem; letter-spacing: -0.02em;">Nuevo Barbero</h2>
+            <p class="text-muted small">Registra un nuevo miembro del equipo profesional.</p>
+        </div>
+
+        {% if error %}
+        <div class="alert alert-danger py-2 px-3 text-center mb-4 border-0" style="border-radius: 10px; font-size: 0.8125rem;">
+            <i class="fas fa-exclamation-triangle me-2"></i>{{ error }}
+        </div>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('nuevo_barbero') }}">
+            <!-- Token CSRF Obligatorio -->
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="mb-3">
+                <label class="form-label-modern">Nombre del Artista</label>
+                <div class="position-relative">
+                    <input type="text" name="nombre_barbero" class="form-control-modern" placeholder="Ej: Johnny 'The Blade'" required autofocus>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label-modern">Especialidad Principal</label>
+                <div class="position-relative">
+                    <input type="text" name="especialidad" class="form-control-modern" placeholder="Ej: Fade & Barba Tradicional" required>
+                </div>
+            </div>
+
+            <div class="d-flex gap-3">
+                <button type="submit" class="btn-amber flex-grow-1 py-2">
+                    <i class="fas fa-check"></i> Registrar en Staff
+                </button>
+                <a href="{{ url_for('barberos') }}" class="btn-subtle py-2 px-4">
+                    <i class="fas fa-arrow-left"></i> Volver
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

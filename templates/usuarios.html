@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Administración de Usuarios - BarberSoft{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-lg-5 admin-users-page">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+        <div>
+            <span class="section-eyebrow"><i class="fas fa-shield-halved me-2"></i>Seguridad y accesos</span>
+            <h1 class="section-title mb-1">Administración de usuarios</h1>
+            <p class="section-description mb-0">Controla quién puede acceder al panel de BarberSoft.</p>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <div class="admin-summary-pill"><i class="fas fa-user-shield"></i><strong>{{ total_admins }}</strong> administrador{{ '' if total_admins == 1 else 'es' }} activo{{ '' if total_admins == 1 else 's' }}</div>
+            <a class="btn-subtle backup-download-button" href="{{ url_for('descargar_respaldo') }}"><i class="fas fa-database"></i> Descargar respaldo</a>
+        </div>
+    </div>
+
+    <div class="apple-card admin-users-card">
+        <div class="admin-users-intro">
+            <div class="admin-users-icon"><i class="fas fa-users-gear"></i></div>
+            <div>
+                <h2 class="h5 mb-1">Cuentas registradas</h2>
+                <p class="mb-0">Las cuentas de cliente no pueden abrir las secciones administrativas.</p>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table-modern admin-users-table">
+                <thead>
+                    <tr><th>Usuario</th><th>Correo</th><th>Acceso</th><th class="text-end">Permisos</th></tr>
+                </thead>
+                <tbody>
+                    {% for usuario in usuarios %}
+                    <tr>
+                        <td>
+                            <div class="admin-person-cell">
+                                <span class="admin-avatar">{{ usuario.nombre_completo[:1]|upper }}</span>
+                                <span class="fw-semibold">{{ usuario.nombre_completo }}</span>
+                                {% if usuario.id_cliente == current_user_id %}<span class="current-user-label">Tu cuenta</span>{% endif %}
+                            </div>
+                        </td>
+                        <td>{{ usuario.correo }}</td>
+                        <td>
+                            {% if usuario.rol == 'admin' %}
+                            <span class="role-badge role-admin"><i class="fas fa-shield-halved"></i> Administrador</span>
+                            {% else %}
+                            <span class="role-badge role-client"><i class="fas fa-user"></i> Cliente</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            {% if usuario.id_cliente != current_user_id %}
+                            <form method="POST" action="{{ url_for('cambiar_rol_usuario', id_cliente=usuario.id_cliente) }}" class="d-inline-flex align-items-center gap-2" data-role-confirm="{% if usuario.rol == 'admin' %}¿Quieres quitar el acceso administrador de {{ usuario.nombre_completo }}?{% else %}¿Quieres dar acceso administrador a {{ usuario.nombre_completo }}?{% endif %}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                {% if usuario.rol == 'admin' %}
+                                <button type="submit" name="rol" value="cliente" class="btn-role-action btn-role-revoke" aria-label="Quitar administración a {{ usuario.nombre_completo }}">
+                                    <i class="fas fa-user-minus"></i><span>Quitar admin</span>
+                                </button>
+                                {% else %}
+                                <button type="submit" name="rol" value="admin" class="btn-role-action btn-role-grant" aria-label="Hacer administrador a {{ usuario.nombre_completo }}">
+                                    <i class="fas fa-user-shield"></i><span>Hacer admin</span>
+                                </button>
+                                {% endif %}
+                            </form>
+                            {% else %}
+                            <span class="self-role-lock"><i class="fas fa-lock me-1"></i>Protegido</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4" class="text-center py-5">No hay cuentas registradas.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <p class="admin-security-note"><i class="fas fa-circle-info me-2"></i>Los cambios de rol se aplican de inmediato; una cuenta degradada pierde el acceso aunque mantenga una sesión abierta.</p>
+
+    <section class="apple-card role-audit-card mt-4" aria-labelledby="role-audit-title">
+        <div class="role-audit-heading">
+            <div>
+                <span class="section-eyebrow"><i class="fas fa-clock-rotate-left me-2"></i>Trazabilidad</span>
+                <h2 id="role-audit-title" class="h5 mb-1">Cambios recientes de permisos</h2>
+                <p class="mb-0">Últimos cambios de acceso realizados en las cuentas.</p>
+            </div>
+            <span class="role-audit-icon"><i class="fas fa-shield-halved"></i></span>
+        </div>
+        {% if cambios_rol %}
+        <div class="role-audit-list">
+            {% for cambio in cambios_rol %}
+            <article class="role-audit-item">
+                <span class="role-audit-dot {% if cambio.rol_nuevo == 'admin' %}is-grant{% else %}is-revoke{% endif %}"></span>
+                <div class="role-audit-copy">
+                    <p><strong>{{ cambio.usuario_nombre or 'Cuenta eliminada' }}</strong>
+                        {% if cambio.rol_nuevo == 'admin' %}recibió acceso de administrador{% else %}perdió el acceso de administrador{% endif %}
+                    </p>
+                    <span>Por {{ cambio.actor_nombre or 'Cuenta eliminada' }} · {{ cambio.fecha_cambio }}</span>
+                </div>
+                <span class="role-audit-transition">{{ 'Cliente' if cambio.rol_anterior == 'cliente' else 'Admin' }} <i class="fas fa-arrow-right"></i> {{ 'Admin' if cambio.rol_nuevo == 'admin' else 'Cliente' }}</span>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="role-audit-empty"><i class="fas fa-wand-magic-sparkles"></i><span>Aquí aparecerán los próximos cambios de permisos.</span></div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

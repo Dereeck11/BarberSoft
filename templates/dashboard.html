@@ -1,0 +1,261 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - BarberSoft{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-lg-5">
+    <!-- Apple Style Welcome Header & Quick Action Pills -->
+    <div class="apple-card p-4 p-md-5 mb-4 position-relative overflow-hidden" style="border-radius: 24px;">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-4 position-relative" style="z-index: 2;">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="badge badge-amber"><i class="fas fa-sparkles me-1"></i> BarberSoft OS</span>
+                    <span class="text-muted small">• Sistema en Línea</span>
+                </div>
+                <h1 class="text-white fw-bold mb-2" style="font-size: clamp(1.8rem, 3vw, 2.4rem); letter-spacing: -0.03em;">
+                    Panel de Gestión & Operaciones
+                </h1>
+                <p class="text-muted mb-0" style="max-width: 620px; font-size: 0.95rem;">
+                    Bienvenido, <strong class="text-white">{{ current_user_name }}</strong>. Controla la agenda de turnos, el equipo de barberos, el inventario y la facturación de hoy.
+                </p>
+            </div>
+
+            <!-- Botones de Acción en Píldoras Apple -->
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ url_for('nueva_cita') }}" class="btn-apple-amber">
+                    <i class="fas fa-calendar-plus"></i> Agendar Cita
+                </a>
+                <a href="{{ url_for('nueva_factura') }}" class="btn-apple-subtle">
+                    <i class="fas fa-file-invoice-dollar text-emerald"></i> Cobrar Turno
+                </a>
+                <a href="{{ url_for('nuevo_cliente') }}" class="btn-apple-subtle">
+                    <i class="fas fa-user-plus text-sky"></i> Nuevo Cliente
+                </a>
+                <a href="{{ url_for('nuevo_producto') }}" class="btn-apple-subtle">
+                    <i class="fas fa-boxes text-purple"></i> + Producto
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- StatsCards Grid (Inspirado directamente en el snippet Framer Motion whileHover: {y: -5}) -->
+    <div class="row g-3 mb-4">
+        <!-- Citas Hoy -->
+        <div class="col-12 col-sm-6 col-xl-4 col-xxl-2">
+            <div class="apple-card apple-card-hover p-4 h-100">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <p class="small text-white-50 text-uppercase fw-semibold mb-0" style="letter-spacing: 0.05em;">Citas Hoy</p>
+                    <div class="p-2 rounded-3" style="background: rgba(245, 158, 11, 0.12); color: #fbbf24;">
+                        <i class="fas fa-calendar-check fs-6"></i>
+                    </div>
+                </div>
+                <h2 class="h2 text-white fw-bold mb-1 font-monospace">{{ citas_hoy }}</h2>
+                <div class="d-flex align-items-center gap-1 text-emerald small fw-semibold">
+                    <i class="fas fa-arrow-trend-up"></i>
+                    <span>Turnos agendados hoy</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ingresos Totales -->
+        <div class="col-12 col-sm-6 col-xl-4 col-xxl-2">
+            <div class="apple-card apple-card-hover p-4 h-100">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <p class="small text-white-50 text-uppercase fw-semibold mb-0" style="letter-spacing: 0.05em;">Ingresos</p>
+                    <div class="p-2 rounded-3" style="background: rgba(16, 185, 129, 0.12); color: #34d399;">
+                        <i class="fas fa-dollar-sign fs-6"></i>
+                    </div>
+                </div>
+                <h2 class="h2 text-white fw-bold mb-1 font-monospace">{{ currency_symbol }}{{ "%.2f"|format(total_ingresos) }}</h2>
+                <div class="d-flex align-items-center gap-1 text-emerald small fw-semibold">
+                    <i class="fas fa-arrow-trend-up"></i>
+                    <span>Facturación total</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Clientes Activos -->
+        <div class="col-12 col-sm-6 col-xl-4 col-xxl-2">
+            <div class="apple-card apple-card-hover p-4 h-100">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <p class="small text-white-50 text-uppercase fw-semibold mb-0" style="letter-spacing: 0.05em;">Clientes</p>
+                    <div class="p-2 rounded-3" style="background: rgba(56, 189, 248, 0.12); color: #38bdf8;">
+                        <i class="fas fa-users fs-6"></i>
+                    </div>
+                </div>
+                <h2 class="h2 text-white fw-bold mb-1 font-monospace">{{ total_clientes }}</h2>
+                <div class="d-flex align-items-center gap-1 text-sky small fw-semibold">
+                    <i class="fas fa-id-card"></i>
+                    <span>Cartera registrada</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Staff Barberos -->
+        <div class="col-12 col-sm-6 col-xl-4 col-xxl-2">
+            <div class="apple-card apple-card-hover p-4 h-100">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <p class="small text-white-50 text-uppercase fw-semibold mb-0" style="letter-spacing: 0.05em;">Barberos</p>
+                    <div class="p-2 rounded-3" style="background: rgba(167, 139, 250, 0.12); color: #c084fc;">
+                        <i class="fas fa-user-tie fs-6"></i>
+                    </div>
+                </div>
+                <h2 class="h2 text-white fw-bold mb-1 font-monospace">{{ total_barberos }}</h2>
+                <div class="d-flex align-items-center gap-1 small fw-semibold" style="color: #c084fc;">
+                    <i class="fas fa-scissors"></i>
+                    <span>Equipo activo</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Servicios Menú -->
+        <div class="col-12 col-sm-6 col-xl-4 col-xxl-2">
+            <div class="apple-card apple-card-hover p-4 h-100">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <p class="small text-white-50 text-uppercase fw-semibold mb-0" style="letter-spacing: 0.05em;">Servicios</p>
+                    <div class="p-2 rounded-3" style="background: rgba(244, 114, 182, 0.12); color: #f472b6;">
+                        <i class="fas fa-cut fs-6"></i>
+                    </div>
+                </div>
+                <h2 class="h2 text-white fw-bold mb-1 font-monospace">{{ total_servicios }}</h2>
+                <div class="d-flex align-items-center gap-1 small fw-semibold" style="color: #f472b6;">
+                    <i class="fas fa-list-check"></i>
+                    <span>En catálogo</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Productos Bodega -->
+        <div class="col-12 col-sm-6 col-xl-4 col-xxl-2">
+            <div class="apple-card apple-card-hover p-4 h-100">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <p class="small text-white-50 text-uppercase fw-semibold mb-0" style="letter-spacing: 0.05em;">Productos</p>
+                    <div class="p-2 rounded-3" style="background: rgba(251, 146, 60, 0.12); color: #fb923c;">
+                        <i class="fas fa-boxes fs-6"></i>
+                    </div>
+                </div>
+                <h2 class="h2 text-white fw-bold mb-1 font-monospace">{{ total_productos }}</h2>
+                <div class="d-flex align-items-center gap-1 small fw-semibold" style="color: #fb923c;">
+                    <i class="fas fa-warehouse"></i>
+                    <span>Inventario activo</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sección de Contenido en Dos Columnas: Citas Próximas y Facturación Reciente -->
+    <div class="row g-4">
+        <!-- Columna Izquierda: Agenda de Citas -->
+        <div class="col-lg-6">
+            <div class="apple-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h3 class="h5 text-white fw-bold mb-1">Próximos Turnos</h3>
+                        <p class="text-muted small mb-0">Citas programadas para atención personalizada</p>
+                    </div>
+                    <a href="{{ url_for('citas') }}" class="btn-apple-subtle" style="font-size: 0.75rem;">
+                        Ver Agenda <i class="fas fa-arrow-right ms-1"></i>
+                    </a>
+                </div>
+
+                {% if proximas_citas %}
+                <div class="table-responsive">
+                    <table class="table-modern">
+                        <thead>
+                            <tr>
+                                <th>Fecha & Hora</th>
+                                <th>Cliente</th>
+                                <th>Barbero</th>
+                                <th>Servicio</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for c in proximas_citas %}
+                            <tr>
+                                <td>
+                                    <span class="badge badge-amber font-monospace">
+                                        {{ c.fecha_hora|local_datetime }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="text-white fw-semibold">{{ c.cliente_nombre }}</span>
+                                </td>
+                                <td>
+                                    <span class="badge badge-zinc">
+                                        <i class="fas fa-user-tie me-1"></i>{{ c.nombre_barbero }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="text-secondary small">{{ c.nombre_servicio }}</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5 text-muted">
+                    <i class="fas fa-calendar-times fa-3x mb-3 text-secondary opacity-25"></i>
+                    <p class="mb-2">No hay turnos agendados en este momento.</p>
+                    <a href="{{ url_for('nueva_cita') }}" class="btn-apple-amber btn-sm">Agendar Primer Turno</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Columna Derecha: Cobros Recientes -->
+        <div class="col-lg-6">
+            <div class="apple-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h3 class="h5 text-white fw-bold mb-1">Últimos Cobros</h3>
+                        <p class="text-muted small mb-0">Comprobantes y recibos registrados en caja</p>
+                    </div>
+                    <a href="{{ url_for('facturas') }}" class="btn-apple-subtle" style="font-size: 0.75rem;">
+                        Historial <i class="fas fa-arrow-right ms-1"></i>
+                    </a>
+                </div>
+
+                {% if facturas_recientes %}
+                <div class="table-responsive">
+                    <table class="table-modern">
+                        <thead>
+                            <tr>
+                                <th>Factura #</th>
+                                <th>Cliente</th>
+                                <th>Monto</th>
+                                <th>Fecha</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for f in facturas_recientes %}
+                            <tr>
+                                <td>
+                                    <span class="font-monospace fw-bold text-amber">#{{ f.id_factura }}</span>
+                                </td>
+                                <td>
+                                    <span class="text-white fw-semibold">{{ f.cliente_nombre }}</span>
+                                </td>
+                                <td>
+                                    <span class="text-emerald fw-bold font-monospace">{{ currency_symbol }}{{ "%.2f"|format(f.total_pagar) }}</span>
+                                </td>
+                                <td>
+                                    <small class="text-muted">{{ f.fecha_emision|local_datetime }}</small>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5 text-muted">
+                    <i class="fas fa-file-invoice fa-3x mb-3 text-secondary opacity-25"></i>
+                    <p class="mb-2">No se han emitido facturas recientemente.</p>
+                    <a href="{{ url_for('nueva_factura') }}" class="btn-apple-subtle btn-sm">Cobrar Servicio</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

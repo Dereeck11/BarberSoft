@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block title %}Agenda de Citas - BarberSoft{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-lg-5">
+    <!-- Header de Sección V18 -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="badge badge-amber">
+                    <i class="fas fa-calendar-check me-1"></i> Agenda Oficial
+                </span>
+                <span class="text-muted small">• Total de Turnos: {{ total_rows }}</span>
+            </div>
+            <h2 class="text-white fw-bold mb-1" style="font-size: 1.75rem; letter-spacing: -0.02em;">Programación de Citas</h2>
+            <p class="text-muted small mb-0">Horarios, asignación de profesionales y estado de reservas.</p>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <form method="GET" class="search-wrapper-modern server-search">
+                <i class="fas fa-search"></i>
+                <input type="search" id="searchInput" name="q" value="{{ search_query }}" placeholder="Buscar por cliente o barbero..." aria-label="Buscar citas">
+            </form>
+            <a href="{{ url_for('exportar_csv', tipo='citas') }}" class="btn-subtle text-nowrap"><i class="fas fa-file-csv"></i> CSV</a>
+            <a href="{{ url_for('nueva_cita') }}" class="btn-amber text-nowrap">
+                <i class="fas fa-plus"></i> Nueva Cita
+            </a>
+        </div>
+    </div>
+
+    <!-- Contenedor Principal de la Tabla -->
+    <div class="glass-card p-4">
+        <div class="table-responsive">
+            <table class="table-modern" id="citasTable">
+                <thead>
+                    <tr>
+                        <th>Fecha y Hora</th>
+                        <th>Cliente</th>
+                        <th>Barbero Asignado</th>
+                        <th>Servicio</th>
+                        <th>Precio</th>
+                        <th>Estado</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in citas %}
+                    <tr>
+                        <td>
+                            <span class="badge badge-amber font-monospace">
+                                <i class="fas fa-clock me-1"></i>{{ c.fecha_hora|local_datetime }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="fw-bold text-white">{{ c.nombre_completo }}</div>
+                        </td>
+                        <td>
+                            <span class="badge badge-zinc">
+                                <i class="fas fa-user-tie text-amber me-1"></i>{{ c.nombre_barbero }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="text-secondary small">{{ c.nombre_servicio }}</span>
+                        </td>
+                        <td>
+                            <span class="text-emerald fw-bold font-monospace">{{ currency_symbol }}{{ "%.2f"|format(c.precio) }}</span>
+                        </td>
+                        <td>
+                            <form method="POST" action="{{ url_for('cambiar_estado_cita', id_cita=c.id_cita) }}" class="appointment-status-form" data-ajax-status>
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <select name="estado" class="appointment-status-select status-{{ c.estado }}" aria-label="Estado de la cita #{{ c.id_cita }}" data-submit-on-change>
+                                    {% for estado in ['programada', 'confirmada', 'completada', 'cancelada'] %}
+                                    <option value="{{ estado }}" {% if c.estado == estado %}selected{% endif %}>{{ estado|capitalize }}</option>
+                                    {% endfor %}
+                                </select>
+                            </form>
+                        </td>
+                        <td class="text-center">
+                            <div class="d-flex justify-content-center gap-2">
+                                <button type="button" class="btn-subtle py-1 px-3" data-bs-toggle="modal" data-bs-target="#editModal{{ c.id_cita }}">
+                                    <i class="fas fa-calendar-alt text-sky"></i> Reprogramar
+                                </button>
+                                <button type="button" class="btn-subtle py-1 px-3" data-bs-toggle="modal" data-bs-target="#deleteModal{{ c.id_cita }}">
+                                    <i class="fas fa-times text-rose"></i> Cancelar
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Modal Reprogramar Cita -->
+                    <div class="modal fade" id="editModal{{ c.id_cita }}" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content glass-card p-2" style="background: #121215; border: 1px solid rgba(255, 255, 255, 0.12);">
+                                <form method="POST" action="{{ url_for('editar_cita', id_cita=c.id_cita) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <div class="modal-header border-0 pb-0">
+                                        <h5 class="modal-title text-white fw-bold">
+                                            <i class="fas fa-calendar-pen text-amber me-2"></i>Reprogramar Cita #{{ c.id_cita }}
+                                        </h5>
+                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body text-start">
+                                        <div class="mb-3">
+                                            <label class="form-label-modern">Cliente</label>
+                                            <select name="id_cliente" class="form-select-modern" required>
+                                                {% for cl in clientes %}
+                                                <option value="{{ cl.id_cliente }}" {% if cl.id_cliente == c.id_cliente %}selected{% endif %}>
+                                                    {{ cl.nombre_completo }}
+                                                </option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label-modern">Barbero</label>
+                                            <select name="id_barbero" class="form-select-modern" required>
+                                                {% for b in barberos %}
+                                                <option value="{{ b.id_barbero }}" {% if b.id_barbero == c.id_barbero %}selected{% endif %}>
+                                                    {{ b.nombre_barbero }}
+                                                </option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label-modern">Servicio</label>
+                                            <select name="id_servicio" class="form-select-modern" required>
+                                                {% for s in servicios %}
+                                                <option value="{{ s.id_servicio }}" {% if s.id_servicio == c.id_servicio %}selected{% endif %}>
+                                                    {{ s.nombre_servicio }} ({{ currency_symbol }}{{ "%.2f"|format(s.precio) }})
+                                                </option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label-modern">Fecha y Hora</label>
+                                            <input type="datetime-local" name="fecha_hora" class="form-control-modern" value="{{ c.fecha_hora }}" required>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer border-0 pt-0">
+                                        <button type="button" class="btn-subtle" data-bs-dismiss="modal">Cerrar</button>
+                                        <button type="submit" class="btn-amber">Actualizar Turno</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Modal Cancelar Cita -->
+                    <div class="modal fade" id="deleteModal{{ c.id_cita }}" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content glass-card p-2" style="background: #121215; border: 1px solid rgba(239, 68, 68, 0.25);">
+                                <form method="POST" action="{{ url_for('eliminar_cita', id_cita=c.id_cita) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <div class="modal-header border-0 pb-0">
+                                        <h5 class="modal-title text-rose fw-bold">
+                                            <i class="fas fa-triangle-exclamation me-2"></i>Cancelar Cita
+                                        </h5>
+                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body text-start py-3">
+                                        <p class="text-secondary mb-1">¿Deseas cancelar la cita de <strong>{{ c.nombre_completo }}</strong> para el <strong>{{ c.fecha_hora|local_datetime }}</strong>?</p>
+                                    </div>
+                                    <div class="modal-footer border-0 pt-0">
+                                        <button type="button" class="btn-subtle" data-bs-dismiss="modal">Volver</button>
+                                        <button type="submit" class="btn btn-danger py-2 px-3" style="border-radius: 10px;">Cancelar Cita</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include "_pagination.html" %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script nonce="{{ csp_nonce }}">
+    let searchTimer;
+    document.getElementById('searchInput').addEventListener('input', function() {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => this.form.requestSubmit(), 350);
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Base de datos SQLite y respaldos (contienen datos personales y de ventas)
+barbersoft.db
+*.db
+*.db-wal
+*.db-shm
+backups/
+
+# Variables de entorno y secretos locales
+.env
+dev_secret_key
+
+# Logs y sistema operativo
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini

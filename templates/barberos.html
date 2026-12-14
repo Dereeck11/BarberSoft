@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}Barberos - BarberSoft{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-lg-5">
+    <!-- Header de Sección V18 -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="badge badge-zinc" style="color: #a78bfa; border-color: rgba(167, 139, 250, 0.3); background: rgba(167, 139, 250, 0.1);">
+                    <i class="fas fa-user-tie me-1"></i> Equipo Profesional
+                </span>
+                <span class="text-muted small">• Total: {{ total_rows }}</span>
+            </div>
+            <h2 class="text-white fw-bold mb-1" style="font-size: 1.75rem; letter-spacing: -0.02em;">Staff de Barberos</h2>
+            <p class="text-muted small mb-0">Gestión de profesionales, especialidades y asignación de cortes.</p>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <form method="GET" class="search-wrapper-modern server-search">
+                <i class="fas fa-search"></i>
+                <input type="search" id="searchInput" name="q" value="{{ search_query }}" placeholder="Buscar barbero o especialidad..." aria-label="Buscar barberos">
+                {% if show_archived %}<input type="hidden" name="archivados" value="1">{% endif %}
+            </form>
+            <a href="{{ url_for('exportar_csv', tipo='barberos') }}" class="btn-subtle text-nowrap"><i class="fas fa-file-csv"></i> CSV</a>
+            <a href="{{ url_for('barberos', archivados=0 if show_archived else 1) }}" class="btn-subtle text-nowrap">{{ 'Ver activos' if show_archived else 'Archivados' }}</a>
+            {% if not show_archived %}<a href="{{ url_for('nuevo_barbero') }}" class="btn-amber text-nowrap">
+                <i class="fas fa-plus"></i> Nuevo Barbero
+            </a>{% endif %}
+        </div>
+    </div>
+
+    <!-- Contenedor Principal de la Tabla -->
+    <div class="glass-card p-4">
+        <div class="table-responsive">
+            <table class="table-modern" id="barberosTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Barbero</th>
+                        <th>Especialidad Principal</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in barberos %}
+                    <tr>
+                        <td><span class="font-monospace text-muted">#{{ b.id_barbero }}</span></td>
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="client-avatar-v18" style="background: rgba(167, 139, 250, 0.1); border-color: rgba(167, 139, 250, 0.25); color: #a78bfa;">
+                                    {{ b.nombre_barbero[0]|upper }}
+                                </div>
+                                <div>
+                                    <div class="fw-bold text-white">{{ b.nombre_barbero }}{% if show_archived %}<span class="archived-label">Archivado</span>{% endif %}</div>
+                                    <small class="text-muted">Master Barber</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge badge-amber font-monospace">
+                                <i class="fas fa-cut me-1"></i>{{ b.especialidad }}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            {% if show_archived %}
+                            <form method="POST" action="{{ url_for('restaurar_barbero', id_barbero=b.id_barbero) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn-role-action btn-role-grant"><i class="fas fa-rotate-left"></i><span>Restaurar</span></button>
+                            </form>
+                            {% else %}<div class="d-flex justify-content-center gap-2">
+                                <button type="button" class="btn-subtle py-1 px-3" data-bs-toggle="modal" data-bs-target="#editModal{{ b.id_barbero }}">
+                                    <i class="fas fa-pen-to-square text-sky"></i> Editar
+                                </button>
+                                <button type="button" class="btn-subtle py-1 px-3" data-bs-toggle="modal" data-bs-target="#deleteModal{{ b.id_barbero }}">
+                                    <i class="fas fa-trash text-rose"></i> Retirar
+                                </button>
+                            </div>{% endif %}
+                        </td>
+                    </tr>
+
+                    {% if not show_archived %}<!-- Modal Editar Barbero -->
+                    <div class="modal fade" id="editModal{{ b.id_barbero }}" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content glass-card p-2" style="background: #121215; border: 1px solid rgba(255, 255, 255, 0.12);">
+                                <form method="POST" action="{{ url_for('editar_barbero', id_barbero=b.id_barbero) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <div class="modal-header border-0 pb-0">
+                                        <h5 class="modal-title text-white fw-bold">
+                                            <i class="fas fa-user-pen text-amber me-2"></i>Editar Barbero #{{ b.id_barbero }}
+                                        </h5>
+                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body text-start">
+                                        <div class="mb-3">
+                                            <label class="form-label-modern">Nombre del Artista</label>
+                                            <input type="text" name="nombre_barbero" class="form-control-modern" value="{{ b.nombre_barbero }}" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label-modern">Especialidad</label>
+                                            <input type="text" name="especialidad" class="form-control-modern" value="{{ b.especialidad }}" required>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer border-0 pt-0">
+                                        <button type="button" class="btn-subtle" data-bs-dismiss="modal">Cancelar</button>
+                                        <button type="submit" class="btn-amber">Guardar Cambios</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Modal Eliminar Barbero -->
+                    <div class="modal fade" id="deleteModal{{ b.id_barbero }}" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content glass-card p-2" style="background: #121215; border: 1px solid rgba(239, 68, 68, 0.25);">
+                                <form method="POST" action="{{ url_for('eliminar_barbero', id_barbero=b.id_barbero) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <div class="modal-header border-0 pb-0">
+                                        <h5 class="modal-title text-rose fw-bold">
+                                            <i class="fas fa-triangle-exclamation me-2"></i>Retirar Barbero
+                                        </h5>
+                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body text-start py-3">
+                                        <p class="text-secondary mb-1">¿Deseas archivar a <strong>{{ b.nombre_barbero }}</strong> del equipo activo?</p>
+                                        <small class="text-rose">Se conservará el historial de citas y podrás restaurarlo después.</small>
+                                    </div>
+                                    <div class="modal-footer border-0 pt-0">
+                                        <button type="button" class="btn-subtle" data-bs-dismiss="modal">Cancelar</button>
+                                        <button type="submit" class="btn btn-danger py-2 px-3" style="border-radius: 10px;">Archivar Barbero</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include "_pagination.html" %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script nonce="{{ csp_nonce }}">
+    let searchTimer;
+    document.getElementById('searchInput').addEventListener('input', function() {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => this.form.requestSubmit(), 350);
+    });
+</script>
+{% endblock %}

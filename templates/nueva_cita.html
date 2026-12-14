@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Agendar Cita - BarberSoft{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="glass-card p-4 p-md-5 mx-auto" style="max-width: 540px;">
+        <div class="text-center mb-4">
+            <div class="d-inline-flex align-items-center justify-content-center p-3 rounded-circle mb-3" style="background: rgba(245, 158, 11, 0.1); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.25);">
+                <i class="fas fa-calendar-plus fa-xl"></i>
+            </div>
+            <h2 class="text-white fw-bold mb-1" style="font-size: 1.6rem; letter-spacing: -0.02em;">Agendar Nueva Cita</h2>
+            <p class="text-muted small">Reserva de turno y asignación de barbero.</p>
+        </div>
+
+        {% if error %}
+        <div class="alert alert-danger py-2 px-3 text-center mb-4 border-0" style="border-radius: 10px; font-size: 0.8125rem;">
+            <i class="fas fa-exclamation-triangle me-2"></i>{{ error }}
+        </div>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('nueva_cita') }}">
+            <!-- Token CSRF Obligatorio -->
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="mb-3">
+                <label class="form-label-modern">Caballero / Cliente</label>
+                <select name="id_cliente" class="form-select-modern" required autofocus>
+                    <option value="" disabled selected>-- Seleccionar Cliente --</option>
+                    {% for c in clientes %}
+                    <option value="{{ c.id_cliente }}" {% if request.form.get('id_cliente')|int == c.id_cliente %}selected{% endif %}>{{ c.nombre_completo }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label-modern">Barbero Especialista</label>
+                <select name="id_barbero" class="form-select-modern" required>
+                    <option value="" disabled selected>-- Seleccionar Barbero --</option>
+                    {% for b in barberos %}
+                    <option value="{{ b.id_barbero }}" {% if request.form.get('id_barbero')|int == b.id_barbero %}selected{% endif %}>{{ b.nombre_barbero }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label-modern">Servicio Requerido</label>
+                <select name="id_servicio" class="form-select-modern" required>
+                    <option value="" disabled selected>-- Seleccionar Servicio --</option>
+                    {% for s in servicios %}
+                    <option value="{{ s.id_servicio }}" {% if request.form.get('id_servicio')|int == s.id_servicio %}selected{% endif %}>{{ s.nombre_servicio }} ({{ currency_symbol }}{{ "%.2f"|format(s.precio) }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label-modern">Fecha y Hora</label>
+                <input type="datetime-local" name="fecha_hora" class="form-control-modern" value="{{ request.form.get('fecha_hora', '') }}" required>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label-modern" for="repeatWeeks">Repetición semanal</label>
+                <select name="repeat_weeks" id="repeatWeeks" class="form-select-modern">
+                    <option value="0" {% if request.form.get('repeat_weeks', '0')|int == 0 %}selected{% endif %}>No repetir</option>
+                    <option value="3" {% if request.form.get('repeat_weeks')|int == 3 %}selected{% endif %}>Cada semana · 4 citas en total</option>
+                    <option value="7" {% if request.form.get('repeat_weeks')|int == 7 %}selected{% endif %}>Cada semana · 8 citas en total</option>
+                    <option value="11" {% if request.form.get('repeat_weeks')|int == 11 %}selected{% endif %}>Cada semana · 12 citas en total</option>
+                </select>
+                <small class="form-text">Se guardarán todas o ninguna si algún horario se cruza.</small>
+            </div>
+
+            <div class="d-flex gap-3">
+                <button type="submit" class="btn-amber flex-grow-1 py-2">
+                    <i class="fas fa-check"></i> Confirmar Cita
+                </button>
+                <a href="{{ url_for('citas') }}" class="btn-subtle py-2 px-4">
+                    <i class="fas fa-arrow-left"></i> Volver
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

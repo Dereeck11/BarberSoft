@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Nueva Factura - BarberSoft{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="glass-card p-4 p-md-5 mx-auto" style="max-width: 540px;">
+        <div class="text-center mb-4">
+            <div class="invoice-form-icon d-inline-flex align-items-center justify-content-center p-3 rounded-circle mb-3">
+                <i class="fas fa-file-invoice-dollar fa-xl"></i>
+            </div>
+            <h2 class="text-white fw-bold mb-1" style="font-size: 1.6rem; letter-spacing: -0.02em;">Cobro & Factura</h2>
+            <p class="text-muted small">Emisión oficial de comprobante de servicio.</p>
+        </div>
+
+        {% if error %}
+        <div class="alert alert-danger py-2 px-3 text-center mb-4 border-0" style="border-radius: 10px; font-size: 0.8125rem;">
+            <i class="fas fa-exclamation-triangle me-2"></i>{{ error }}
+        </div>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('nueva_factura') }}" id="facturaForm">
+            <!-- Token CSRF Obligatorio -->
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="mb-3">
+                <label class="form-label-modern">Caballero / Cliente</label>
+                <select name="id_cliente" class="form-select-modern" required autofocus>
+                    <option value="" disabled {% if not request.form.get('id_cliente') %}selected{% endif %}>-- Seleccionar Cliente --</option>
+                    {% for c in clientes %}
+                    <option value="{{ c.id_cliente }}" {% if request.form.get('id_cliente')|int == c.id_cliente %}selected{% endif %}>{{ c.nombre_completo }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label-modern">Servicio (opcional)</label>
+                <select name="id_servicio" id="servicioSelect" class="form-select-modern">
+                    <option value="" {% if not request.form.get('id_servicio') %}selected{% endif %}>Venta solo de productos / omitir servicio</option>
+                    {% for s in servicios %}
+                    <option value="{{ s.id_servicio }}" data-precio="{{ s.precio }}" {% if request.form.get('id_servicio')|int == s.id_servicio %}selected{% endif %}>
+                        {{ s.nombre_servicio }} ({{ currency_symbol }}{{ "%.2f"|format(s.precio) }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="invoice-products-box mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <label class="form-label-modern mb-0">Productos (opcional)</label>
+                    <span class="inventory-hint"><i class="fas fa-boxes-stacked me-1"></i>El stock se descuenta al cobrar</span>
+                </div>
+                {% for p in productos %}
+                <label class="invoice-product-row">
+                    <input type="checkbox" name="product_ids" value="{{ p.id_producto }}" data-product-price="{{ p.precio_venta }}" {% if p.id_producto|string in request.form.getlist('product_ids') %}checked{% endif %}>
+                    <span class="invoice-product-name">{{ p.nombre_producto }}<small>{{ p.stock }} disponibles · {{ currency_symbol }}{{ "%.2f"|format(p.precio_venta) }}</small></span>
+                    <span class="invoice-product-qty"><span>Cant.</span><input type="number" name="cantidad_{{ p.id_producto }}" value="{{ request.form.get('cantidad_' ~ p.id_producto, '1') }}" min="1" max="{{ p.stock }}" aria-label="Cantidad de {{ p.nombre_producto }}" data-product-quantity></span>
+                </label>
+                {% else %}
+                <p class="inventory-empty mb-0">No hay productos disponibles en el inventario.</p>
+                {% endfor %}
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-6">
+                    <label class="form-label-modern" for="totalInput">Total a Cobrar ({{ currency_symbol }})</label>
+                    <output id="totalInput" class="form-control-modern invoice-total-preview">{{ currency_symbol }}0.00</output>
+                </div>
+                <div class="col-6">
+                    <label class="form-label-modern">Método de Pago</label>
+                    <select name="metodo_pago" class="form-select-modern">
+                        <option value="Efectivo" {% if request.form.get('metodo_pago', 'Efectivo') == 'Efectivo' %}selected{% endif %}>Efectivo</option>
+                        <option value="Tarjeta de Débito" {% if request.form.get('metodo_pago') == 'Tarjeta de Débito' %}selected{% endif %}>Tarjeta Débito</option>
+                        <option value="Tarjeta de Crédito" {% if request.form.get('metodo_pago') == 'Tarjeta de Crédito' %}selected{% endif %}>Tarjeta Crédito</option>
+                        <option value="Transferencia" {% if request.form.get('metodo_pago') == 'Transferencia' %}selected{% endif %}>Transferencia</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="d-flex gap-3">
+                <button type="submit" class="btn-amber flex-grow-1 py-2">
+                    <i class="fas fa-check"></i> Emitir Factura
+                </button>
+                <a href="{{ url_for('facturas') }}" class="btn-subtle py-2 px-4">
+                    <i class="fas fa-arrow-left"></i> Volver
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script nonce="{{ csp_nonce }}">
+    const serviceSelect = document.getElementById('servicioSelect');
+    const invoiceTotal = document.getElementById('totalInput');
+    const invoiceCurrency = {{ currency_symbol|tojson }};
+    function updateInvoiceTotal() {
+        const servicePrice = Number(serviceSelect.selectedOptions[0]?.dataset.precio || 0);
+        const productsTotal = [...document.querySelectorAll('input[name="product_ids"]:checked')].reduce((total, checkbox) => {
+            const quantity = Number(checkbox.closest('.invoice-product-row').querySelector('[data-product-quantity]').value || 0);
+            return total + Number(checkbox.dataset.productPrice) * quantity;
+        }, 0);
+        invoiceTotal.textContent = `${invoiceCurrency}${(servicePrice + productsTotal).toFixed(2)}`;
+    }
+    serviceSelect.addEventListener('change', updateInvoiceTotal);
+    document.querySelectorAll('input[name="product_ids"], [data-product-quantity]').forEach(input => input.addEventListener('input', updateInvoiceTotal));
+    updateInvoiceTotal();
+</script>
+{% endblock %}

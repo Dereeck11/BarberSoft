@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}Comprobante #{{ factura.id_factura }} - BarberSoft{% endblock %}
+
+{% block extra_css %}
+<style>
+    .invoice-card-v18 {
+        background: rgba(24, 24, 27, 0.85);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 24px;
+        max-width: 600px;
+        margin: 30px auto;
+        padding: 40px;
+        box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.85);
+        position: relative;
+    }
+
+    @media print {
+        body {
+            background: #ffffff !important;
+            color: #000000 !important;
+        }
+        .navbar-v18-container, .footer-v18, .no-print {
+            display: none !important;
+        }
+        .invoice-card-v18 {
+            border: 1px solid #000000 !important;
+            background: #ffffff !important;
+            color: #000000 !important;
+            box-shadow: none !important;
+            max-width: 100% !important;
+            margin: 0 !important;
+            padding: 20px !important;
+        }
+        .text-white, .text-amber, .text-emerald {
+            color: #000000 !important;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="invoice-card-v18">
+        <!-- Header Recibo -->
+        <div class="d-flex justify-content-between align-items-start border-bottom pb-4 mb-4" style="border-color: rgba(255, 255, 255, 0.08) !important;">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <div class="brand-icon-box" style="width: 30px; height: 30px; font-size: 0.85rem;">
+                        <i class="fas fa-scissors"></i>
+                    </div>
+                    <span class="fw-bold text-white fs-5">{{ business_name }}</span>
+                </div>
+                {% if business_address %}<small class="text-muted d-block">{{ business_address }}</small>{% endif %}
+                {% if business_phone %}<small class="text-muted">Tel: {{ business_phone }}</small>{% endif %}
+            </div>
+            <div class="text-end">
+                <span class="badge badge-emerald mb-2">Comprobante Oficial</span>
+                <div class="font-monospace fw-bold text-white fs-5">#{{ "%05d"|format(factura.id_factura) }}</div>
+                <small class="text-muted">{{ factura.fecha_emision|local_datetime }}</small>
+            </div>
+        </div>
+
+        <!-- Info Cliente -->
+        <div class="row g-3 mb-4">
+            <div class="col-6">
+                <span class="text-muted small text-uppercase fw-semibold d-block mb-1">Cliente</span>
+                <strong class="text-white d-block">{{ factura.nombre_completo }}</strong>
+                <small class="text-muted"><i class="fas fa-phone me-1"></i>{{ factura.telefono or 'No registrado' }}</small>
+            </div>
+            <div class="col-6 text-end">
+                <span class="text-muted small text-uppercase fw-semibold d-block mb-1">Método de Pago</span>
+                <span class="badge badge-zinc">{{ factura.metodo_pago or 'Efectivo' }}</span>
+                <div class="mt-1"><span class="invoice-state-badge {{ 'is-void' if factura.estado == 'anulada' else 'is-paid' }}">{{ factura.estado|upper }}</span></div>
+            </div>
+        </div>
+
+        <!-- Detalle Servicio -->
+        <div class="invoice-lines p-3 rounded-3 mb-4">
+            {% if factura.nombre_servicio %}<div class="d-flex justify-content-between align-items-center mb-2">
+                <div>
+                    <span class="text-white fw-semibold d-block">{{ factura.nombre_servicio or 'Servicio General' }}</span>
+                    <small class="text-muted">Servicio de barbería</small>
+                </div>
+                <span class="text-emerald fw-bold font-monospace fs-5">
+                    {{ currency_symbol }}{{ "%.2f"|format(factura.precio_servicio if factura.precio_servicio is not none else factura.total_pagar) }}
+                </span>
+            </div>{% endif %}
+            {% for p in productos %}
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <div><span class="text-white fw-semibold d-block">{{ p.nombre_producto }}</span><small class="text-muted">{{ p.cantidad }} × {{ currency_symbol }}{{ "%.2f"|format(p.precio_unitario) }}</small></div>
+                <span class="text-emerald fw-bold font-monospace">{{ currency_symbol }}{{ "%.2f"|format(p.cantidad * p.precio_unitario) }}</span>
+            </div>
+            {% endfor %}
+            <hr>
+            <div class="d-flex justify-content-between align-items-center">
+                <strong class="text-white">TOTAL COBRADO</strong>
+                <strong class="text-amber font-monospace fs-4">{{ currency_symbol }}{{ "%.2f"|format(factura.total_pagar) }}</strong>
+            </div>
+        </div>
+
+        <!-- Acciones -->
+        <div class="d-flex justify-content-between align-items-center pt-2 no-print">
+            <a href="{{ url_for('facturas') }}" class="btn-subtle">
+                <i class="fas fa-arrow-left"></i> Volver
+            </a>
+            <button type="button" class="btn-amber px-4" data-print-page>
+                <i class="fas fa-print"></i> Imprimir Ticket
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}

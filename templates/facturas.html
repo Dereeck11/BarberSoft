@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Facturación - BarberSoft{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-lg-5">
+    <!-- Header de Sección V18 -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="badge badge-emerald">
+                    <i class="fas fa-file-invoice-dollar me-1"></i> Finanzas & Caja
+                </span>
+                <span class="text-muted small">• Total de Comprobantes: {{ total_rows }}</span>
+            </div>
+            <h2 class="text-white fw-bold mb-1" style="font-size: 1.75rem; letter-spacing: -0.02em;">Gestión de Facturación</h2>
+            <p class="text-muted small mb-0">Emisión de tickets de cobro, auditoría de ingresos y métodos de pago.</p>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <form method="GET" class="search-wrapper-modern server-search">
+                <i class="fas fa-search"></i>
+                <input type="search" id="searchInput" name="q" value="{{ search_query }}" placeholder="Buscar por cliente o factura..." aria-label="Buscar facturas">
+            </form>
+            <a href="{{ url_for('exportar_csv', tipo='facturas') }}" class="btn-subtle text-nowrap"><i class="fas fa-file-csv"></i> CSV</a>
+            <a href="{{ url_for('nueva_factura') }}" class="btn-amber text-nowrap">
+                <i class="fas fa-plus"></i> Emitir Factura
+            </a>
+        </div>
+    </div>
+
+    <!-- Contenedor Principal de la Tabla -->
+    <div class="glass-card p-4">
+        <div class="table-responsive">
+            <table class="table-modern" id="facturasTable">
+                <thead>
+                    <tr>
+                        <th>N° Factura</th>
+                        <th>Cliente</th>
+                        <th>Servicio</th>
+                        <th>Importe Cobrado</th>
+                        <th>Método</th>
+                        <th>Fecha de Emisión</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for f in facturas %}
+                    <tr>
+                        <td>
+                            <span class="font-monospace fw-bold text-amber">#{{ f.id_factura }}</span>
+                        </td>
+                        <td>
+                            <div class="fw-bold text-white">{{ f.nombre_completo }}</div>
+                        </td>
+                        <td>
+                            <span class="text-secondary">{{ f.nombre_servicio or 'Venta de productos' }}</span>
+                        </td>
+                        <td>
+                            <span class="text-emerald fw-bold font-monospace fs-6">
+                                {{ currency_symbol }}{{ "%.2f"|format(f.total_pagar) }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge badge-zinc">
+                                <i class="fas fa-wallet text-sky me-1"></i>{{ f.metodo_pago or 'Efectivo' }}
+                            </span>
+                            <div class="mt-1"><span class="invoice-state-badge {{ 'is-void' if f.estado == 'anulada' else 'is-paid' }}">{{ f.estado|capitalize }}</span></div>
+                        </td>
+                        <td>
+                            <small class="text-muted">{{ f.fecha_emision|local_datetime }}</small>
+                        </td>
+                        <td class="text-center">
+                            <div class="d-flex justify-content-center gap-2">
+                                <a href="{{ url_for('ver_factura', id_factura=f.id_factura) }}" class="btn-subtle py-1 px-3" title="Ver Recibo Fiscal">
+                                    <i class="fas fa-print text-amber"></i> Ticket
+                                </a>
+                                {% if f.estado == 'pagada' %}<button type="button" class="btn-subtle py-1 px-3" data-bs-toggle="modal" data-bs-target="#deleteModal{{ f.id_factura }}" title="Anular Factura">
+                                    <i class="fas fa-trash text-rose"></i>
+                                </button>{% endif %}
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Modal Anular Factura -->
+                    <div class="modal fade" id="deleteModal{{ f.id_factura }}" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content glass-card p-2" style="background: #121215; border: 1px solid rgba(239, 68, 68, 0.25);">
+                                <form method="POST" action="{{ url_for('eliminar_factura', id_factura=f.id_factura) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <div class="modal-header border-0 pb-0">
+                                        <h5 class="modal-title text-rose fw-bold">
+                                            <i class="fas fa-triangle-exclamation me-2"></i>Anular Factura #{{ f.id_factura }}
+                                        </h5>
+                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body text-start py-3">
+                                        <p class="text-secondary mb-1">¿Estás seguro de anular la factura del cliente <strong>{{ f.nombre_completo }}</strong> por <strong>{{ currency_symbol }}{{ "%.2f"|format(f.total_pagar) }}</strong>?</p>
+                                        <small class="text-rose">El comprobante se conservará como anulado y los productos volverán al inventario.</small>
+                                    </div>
+                                    <div class="modal-footer border-0 pt-0">
+                                        <button type="button" class="btn-subtle" data-bs-dismiss="modal">Cancelar</button>
+                                        <button type="submit" class="btn btn-danger py-2 px-3" style="border-radius: 10px;">Confirmar Anulación</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include "_pagination.html" %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script nonce="{{ csp_nonce }}">
+    let searchTimer;
+    document.getElementById('searchInput').addEventListener('input', function() {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => this.form.requestSubmit(), 350);
+    });
+</script>
+{% endblock %}

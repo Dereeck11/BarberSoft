@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Nuevo Producto - BarberSoft{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="glass-card p-4 p-md-5 mx-auto" style="max-width: 540px;">
+        <div class="text-center mb-4">
+            <div class="d-inline-flex align-items-center justify-content-center p-3 rounded-circle mb-3" style="background: rgba(251, 146, 60, 0.1); color: #fb923c; border: 1px solid rgba(251, 146, 60, 0.25);">
+                <i class="fas fa-boxes fa-xl"></i>
+            </div>
+            <h2 class="text-white fw-bold mb-1" style="font-size: 1.6rem; letter-spacing: -0.02em;">Nuevo Producto</h2>
+            <p class="text-muted small">Alta de artículo cosmético para venta directa en barbería.</p>
+        </div>
+
+        {% if error %}
+        <div class="alert alert-danger py-2 px-3 text-center mb-4 border-0" style="border-radius: 10px; font-size: 0.8125rem;">
+            <i class="fas fa-exclamation-triangle me-2"></i>{{ error }}
+        </div>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('nuevo_producto') }}">
+            <!-- Token CSRF Obligatorio -->
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="mb-3">
+                <label class="form-label-modern">Nombre del Producto</label>
+                <div class="position-relative">
+                    <input type="text" name="nombre_producto" class="form-control-modern" placeholder="Ej: Pomada Fijación Fuerte Mate" value="{{ request.form.get('nombre_producto', '') }}" required autofocus>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-6">
+                    <label class="form-label-modern">Precio Venta ({{ currency_symbol }})</label>
+                    <div class="position-relative">
+                        <input type="number" step="0.01" name="precio_venta" class="form-control-modern" placeholder="18.00" value="{{ request.form.get('precio_venta', '') }}" required>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <label class="form-label-modern">Stock en Bodega</label>
+                    <div class="position-relative">
+                        <input type="number" name="stock" class="form-control-modern" placeholder="25" value="{{ request.form.get('stock', '') }}" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label-modern">Categoría</label>
+                <div class="position-relative">
+                    <input type="text" name="categoria" class="form-control-modern" placeholder="Ej: Cabello, Barba, Afeitado" value="{{ request.form.get('categoria', '') }}">
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label-modern">Descripción</label>
+                <textarea name="descripcion" class="form-control-modern" rows="3" placeholder="Detalles de fragancia, ingredientes o acabado...">{{ request.form.get('descripcion', '') }}</textarea>
+            </div>
+
+            <div class="d-flex gap-3">
+                <button type="submit" class="btn-amber flex-grow-1 py-2">
+                    <i class="fas fa-check"></i> Guardar Producto
+                </button>
+                <a href="{{ url_for('productos') }}" class="btn-subtle py-2 px-4">
+                    <i class="fas fa-arrow-left"></i> Volver
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

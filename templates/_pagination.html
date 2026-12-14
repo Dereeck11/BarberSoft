@@ -1,0 +1,10 @@
+{% if total_pages > 1 %}
+<div class="table-pagination">
+    <span>Mostrando {{ (current_page - 1) * 20 + 1 }}–{{ [current_page * 20, total_rows]|min }} de {{ total_rows }}</span>
+    <nav aria-label="Paginación">
+        {% if current_page > 1 %}<a class="btn-subtle" href="{{ url_for(request.endpoint, q=search_query, page=current_page - 1, archivados=request.args.get('archivados')) }}" aria-label="Página anterior"><i class="fas fa-chevron-left"></i></a>{% endif %}
+        <span class="pagination-current">{{ current_page }} / {{ total_pages }}</span>
+        {% if current_page < total_pages %}<a class="btn-subtle" href="{{ url_for(request.endpoint, q=search_query, page=current_page + 1, archivados=request.args.get('archivados')) }}" aria-label="Página siguiente"><i class="fas fa-chevron-right"></i></a>{% endif %}
+    </nav>
+</div>
+{% endif %}

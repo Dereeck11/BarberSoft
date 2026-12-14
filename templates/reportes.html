@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}Reportes de Rendimiento - BarberSoft{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-lg-5">
+    <!-- Header de Sección V18 -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="badge badge-emerald">
+                    <i class="fas fa-chart-line me-1"></i> Auditoría & Finanzas
+                </span>
+                <span class="text-muted small">• Analíticas en Tiempo Real</span>
+            </div>
+            <h2 class="text-white fw-bold mb-1" style="font-size: 1.75rem; letter-spacing: -0.02em;">Reportes de Rendimiento</h2>
+            <p class="text-muted small mb-0">Ingresos brutos, total de citas atendidas, ticket promedio y servicios líderes.</p>
+        </div>
+        <div>
+            <button type="button" class="btn-subtle" data-print-page>
+                <i class="fas fa-print me-1"></i> Imprimir Reporte
+            </button>
+        </div>
+    </div>
+
+    <!-- Grid de Tarjetas Estadísticas V18 -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="stat-card-v18">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="stat-title-v18">Ingresos Brutos</span>
+                    <div class="stat-icon-v18" style="color: #34d399; background: rgba(52, 211, 153, 0.08); border-color: rgba(52, 211, 153, 0.15);">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                </div>
+                <div>
+                    <div class="stat-value-v18 text-emerald">{{ currency_symbol }}{{ "%.2f"|format(total_ventas) }}</div>
+                    <span class="stat-badge-v18 text-emerald">
+                        <i class="fas fa-chart-simple"></i> Acumulado
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="stat-card-v18">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="stat-title-v18">Citas Realizadas</span>
+                    <div class="stat-icon-v18" style="color: #fbbf24;">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                </div>
+                <div>
+                    <div class="stat-value-v18">{{ total_citas }}</div>
+                    <span class="stat-badge-v18 text-amber">
+                        <i class="fas fa-scissors"></i> Turnos atendidos
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="stat-card-v18">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="stat-title-v18">Ticket Promedio</span>
+                    <div class="stat-icon-v18" style="color: #38bdf8; background: rgba(56, 189, 248, 0.08); border-color: rgba(56, 189, 248, 0.15);">
+                        <i class="fas fa-receipt"></i>
+                    </div>
+                </div>
+                <div>
+                    <div class="stat-value-v18 font-monospace text-sky">{{ currency_symbol }}{{ "%.2f"|format(ticket_promedio) }}</div>
+                    <span class="stat-badge-v18 text-sky">
+                        <i class="fas fa-tag"></i> Por transacción
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="stat-card-v18">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="stat-title-v18">Total Clientes</span>
+                    <div class="stat-icon-v18" style="color: #a78bfa; background: rgba(167, 139, 250, 0.08); border-color: rgba(167, 139, 250, 0.15);">
+                        <i class="fas fa-users"></i>
+                    </div>
+                </div>
+                <div>
+                    <div class="stat-value-v18">{{ total_clientes }}</div>
+                    <span class="stat-badge-v18" style="color: #c4b5fd;">
+                        <i class="fas fa-id-card"></i> Cartera activa
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sección Dos Columnas: Servicios Líderes y Transacciones -->
+    <div class="row g-4">
+        <!-- Servicios Líderes -->
+        <div class="col-lg-5">
+            <div class="content-box-v18">
+                <div class="mb-4">
+                    <h3 class="box-header-title">Servicios Más Populares</h3>
+                    <p class="box-header-desc">Ranking de servicios por volumen de citas</p>
+                </div>
+
+                {% if servicios_populares %}
+                <div class="d-flex flex-column gap-3">
+                    {% for sp in servicios_populares %}
+                    <div class="d-flex align-items-center justify-content-between p-3 rounded-3" style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06);">
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="badge badge-amber font-monospace">#{{ loop.index }}</span>
+                            <span class="fw-semibold text-white">{{ sp.nombre_servicio }}</span>
+                        </div>
+                        <span class="badge badge-zinc">
+                            {{ sp.cantidad }} Citas
+                        </span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-5 text-muted">
+                    <i class="fas fa-chart-pie fa-3x mb-3 text-dim"></i>
+                    <p class="mb-0">Aún no hay suficientes citas para generar el ranking.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Últimas Transacciones -->
+        <div class="col-lg-7">
+            <div class="content-box-v18">
+                <div class="mb-4">
+                    <h3 class="box-header-title">Auditoría de Transacciones Recientes</h3>
+                    <p class="box-header-desc">Últimos cobros registrados en la base de datos</p>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table-modern">
+                        <thead>
+                            <tr>
+                                <th>Factura</th>
+                                <th>Cliente</th>
+                                <th>Importe</th>
+                                <th>Fecha</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for f in facturas %}
+                            <tr>
+                                <td>
+                                    <span class="font-monospace fw-bold text-amber">#{{ f.id_factura }}</span>
+                                </td>
+                                <td>
+                                    <span class="fw-semibold text-white">{{ f.nombre_completo }}</span>
+                                </td>
+                                <td>
+                                    <span class="text-emerald fw-bold font-monospace">{{ currency_symbol }}{{ "%.2f"|format(f.total_pagar) }}</span>
+                                </td>
+                                <td>
+                                    <small class="text-muted">{{ f.fecha_emision|local_datetime }}</small>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">No hay facturas registradas.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
