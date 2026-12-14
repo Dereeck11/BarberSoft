@@ -10,6 +10,17 @@
 
 ---
 
+## Demo en Vivo (Gratis en Render)
+
+- **URL en producción:** https://barbersoft-demo.onrender.com
+- **Usuario demo (Admin):** `admin@barbersoft.demo`
+- **Contraseña demo:** `DemoBarber2026!`
+- *(Nota: hospedado en plan gratuito de Render; si estuvo inactivo más de 15 minutos, el primer arranque tarda ~30 segundos).*
+
+![Dashboard de BarberSoft en producción](docs/dashboard_preview.png)
+
+---
+
 ## Arquitectura y Características Clave
 
 ### Módulos Funcionales
