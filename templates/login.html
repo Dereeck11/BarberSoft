@@ -15,6 +15,14 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/barbersoft.css') }}?v=2026.2">
     
     <style>
+        :root {
+            --amber-400: #fbbf24;
+            --amber-500: #f59e0b;
+            --text-primary: #ffffff;
+            --text-secondary: #e4e4e7;
+            --text-muted: #a1a1aa;
+        }
+
         body {
             background-color: #070709;
             background-image: 
@@ -33,6 +41,19 @@
             font-family: 'Plus Jakarta Sans', sans-serif;
             position: relative;
             overflow-x: hidden;
+            color: #e4e4e7;
+        }
+
+        body::before, body::after {
+            display: none;
+        }
+
+        body .text-white {
+            color: #ffffff !important;
+        }
+
+        body .text-muted {
+            color: #a1a1aa !important;
         }
 
         /* Ambient Glow Effect */
@@ -252,14 +273,121 @@
         }
 
         .security-footer {
-            margin-top: 24px;
+            margin-top: 22px;
             text-align: center;
             font-size: 0.75rem;
-            color: #71717a;
+            color: #a1a1aa;
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 6px;
+        }
+
+        .demo-access-box {
+            margin-top: 22px;
+            padding: 16px 18px;
+            border-radius: 16px;
+            background: linear-gradient(145deg, rgba(16, 185, 129, 0.12), rgba(245, 158, 11, 0.08));
+            border: 1px solid rgba(52, 211, 153, 0.32);
+            text-align: left;
+        }
+
+        .demo-access-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .demo-pill-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.18);
+            border: 1px solid rgba(52, 211, 153, 0.35);
+            color: #6ee7b7;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .demo-live-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #34d399;
+            box-shadow: 0 0 8px #34d399;
+        }
+
+        .demo-access-desc {
+            color: #d4d4d8;
+            font-size: 0.8rem;
+            line-height: 1.45;
+            margin-bottom: 12px;
+        }
+
+        .btn-demo-instant {
+            width: 100%;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: #ffffff !important;
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(110, 231, 183, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 8px 20px -6px rgba(16, 185, 129, 0.45);
+        }
+
+        .btn-demo-instant:hover {
+            background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -6px rgba(16, 185, 129, 0.6);
+        }
+
+        .demo-creds-hint {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 6px;
+            font-size: 0.74rem;
+            color: #a1a1aa;
+        }
+
+        .demo-creds-hint code {
+            color: #fde68a;
+            background: rgba(255, 255, 255, 0.07);
+            padding: 2px 6px;
+            border-radius: 6px;
+            font-size: 0.73rem;
+        }
+
+        .demo-repo-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 12px;
+            color: #fbbf24;
+            font-size: 0.76rem;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .demo-repo-link:hover {
+            color: #fde68a;
+            text-decoration: underline;
         }
     </style>
 </head>
@@ -281,10 +409,10 @@
                 <i class="fas fa-scissors"></i>
             </div>
             <h1 class="login-title">
-                Welcome <span style="color: #fbbf24;">Back</span>
+                Barber<span style="color: #fbbf24;">Soft</span>
             </h1>
             <p class="login-subtitle">
-                Ingresa tus credenciales para acceder al sistema seguro
+                Sistema de Gestión Integral para Barbería
             </p>
         </div>
 
@@ -317,7 +445,7 @@
                 <div class="input-wrapper">
                     <i class="fas fa-envelope input-icon"></i>
                     <input type="email" id="emailInput" name="correo" class="form-control-v7" 
-                           placeholder="admin@barbersoft.com" required autofocus autocomplete="email">
+                           placeholder="{{ demo_admin_email if demo_mode else 'admin@barbersoft.com' }}" required autofocus autocomplete="email">
                 </div>
             </div>
 
@@ -349,10 +477,44 @@
             </button>
         </form>
 
+        {% if demo_mode %}
+        <div class="demo-access-box">
+            <div class="demo-access-header">
+                <span class="demo-pill-badge">
+                    <span class="demo-live-dot"></span>
+                    Modo Demo Público
+                </span>
+                <span style="font-size: 0.72rem; color: #a1a1aa;">Sin registro</span>
+            </div>
+            <p class="demo-access-desc">
+                Explora el dashboard, agenda de citas, facturación, inventario, reportes y respaldos con datos ficticios en un clic:
+            </p>
+            <form method="POST" action="{{ url_for('demo_login') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn-demo-instant" id="demoInstantLoginBtn">
+                    <i class="fas fa-bolt"></i>
+                    <span>Entrar al Demo en 1 Clic</span>
+                </button>
+            </form>
+            <div class="demo-creds-hint">
+                <span>Usuario: <code>{{ demo_admin_email }}</code></span>
+                <span>Clave: <code>{{ demo_admin_password }}</code></span>
+            </div>
+        </div>
+        {% endif %}
+
         <div class="security-footer">
             <i class="fas fa-shield-halved text-warning"></i>
-            <span>Protegido con Cifrado Scrypt & OWASP Defense</span>
+            <span>Protegido con Scrypt, CSRF &amp; Cabeceras OWASP</span>
         </div>
+        {% if demo_mode %}
+        <div class="text-center">
+            <a href="https://github.com/Dereeck11/BarberSoft" target="_blank" rel="noopener noreferrer" class="demo-repo-link">
+                <i class="fab fa-github"></i>
+                <span>Ver código fuente en GitHub (@Dereeck11)</span>
+            </a>
+        </div>
+        {% endif %}
     </div>
 
     <script nonce="{{ csp_nonce }}">

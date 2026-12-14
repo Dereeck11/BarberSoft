@@ -74,6 +74,13 @@ APP_CURRENCY_SYMBOL = os.environ.get('APP_CURRENCY_SYMBOL', '$').strip() or '$'
 BUSINESS_NAME = os.environ.get('BUSINESS_NAME', 'BarberSoft').strip() or 'BarberSoft'
 BUSINESS_ADDRESS = os.environ.get('BUSINESS_ADDRESS', '').strip()
 BUSINESS_PHONE = os.environ.get('BUSINESS_PHONE', '').strip()
+DEMO_ADMIN_EMAIL = 'admin@barbersoft.demo'
+
+def is_demo_mode():
+    return env_flag('BARBERSOFT_DEMO_MODE', False)
+
+def get_demo_password():
+    return os.environ.get('BARBERSOFT_DEMO_PASSWORD', 'DemoBarber2026!')
 
 # ==============================================================================
 # CONEXIÓN Y GESTIÓN DE BASE DE DATOS SQLITE
@@ -268,14 +275,15 @@ def inicializar_db():
             cursor.execute("UPDATE clientes SET contraseña = ? WHERE id_cliente = ?", (hashed, c['id_cliente']))
 
     # Sembrar productos iniciales si el inventario está vacío
+    is_lempira = APP_CURRENCY_SYMBOL.upper().startswith('L')
     cursor.execute("SELECT COUNT(*) as count FROM productos")
     if cursor.fetchone()['count'] == 0:
         productos_demo = [
-            ('Pomada Mate Fijación Fuerte', 15.00, 30, 'Cabello', 'Fijación de larga duración con acabado natural mate sin brillo.'),
-            ('Aceite para Barba de Cedro & Eucalipto', 22.50, 18, 'Barba', 'Hidrata profundamente la piel y suaviza el vello facial.'),
-            ('Aftershave Bálsamo Calmante', 18.00, 15, 'Afeitado', 'Alivia la irritación y refresca la piel tras el afeitado.'),
-            ('Champú Refrescante Árbol de Té', 20.00, 22, 'Cabello', 'Limpia en profundidad y purifica el cuero cabelludo.'),
-            ('Cera en Polvo Voluminizadora', 16.50, 12, 'Cabello', 'Aporta volumen instantáneo, ligereza y textura.')
+            ('Pomada Mate Fijación Fuerte', 220.00 if is_lempira else 15.00, 30, 'Cabello', 'Fijación de larga duración con acabado natural mate sin brillo.'),
+            ('Aceite para Barba de Cedro & Eucalipto', 310.00 if is_lempira else 22.50, 18, 'Barba', 'Hidrata profundamente la piel y suaviza el vello facial.'),
+            ('Aftershave Bálsamo Calmante', 260.00 if is_lempira else 18.00, 15, 'Afeitado', 'Alivia la irritación y refresca la piel tras el afeitado.'),
+            ('Champú Refrescante Árbol de Té', 290.00 if is_lempira else 20.00, 22, 'Cabello', 'Limpia en profundidad y purifica el cuero cabelludo.'),
+            ('Cera en Polvo Voluminizadora', 240.00 if is_lempira else 16.50, 12, 'Cabello', 'Aporta volumen instantáneo, ligereza y textura.')
         ]
         cursor.executemany(
             "INSERT INTO productos (nombre_producto, precio_venta, stock, categoria, descripcion) VALUES (?, ?, ?, ?, ?)",
@@ -286,34 +294,141 @@ def inicializar_db():
     cursor.execute("SELECT COUNT(*) as count FROM servicios")
     if cursor.fetchone()['count'] == 0:
         servicios_demo = [
-            ('Corte Clásico Caballero', 15.00, '30 min'),
-            ('Corte Degradado VIP (Fade)', 20.00, '40 min'),
-            ('Arreglo de Barba Tradicional con Toalla Caliente', 12.00, '25 min'),
-            ('Combo Imperial (Corte + Barba + Masaje Facial)', 30.00, '60 min')
+            ('Corte Clásico Caballero', 180.00 if is_lempira else 15.00, '30 min'),
+            ('Corte Degradado VIP (Fade)', 250.00 if is_lempira else 20.00, '40 min'),
+            ('Arreglo de Barba Tradicional con Toalla Caliente', 150.00 if is_lempira else 12.00, '25 min'),
+            ('Combo Imperial (Corte + Barba + Masaje Facial)', 420.00 if is_lempira else 30.00, '60 min')
         ]
         cursor.executemany(
             "INSERT INTO servicios (nombre_servicio, precio, tiempo_estimado) VALUES (?, ?, ?)",
             servicios_demo
         )
 
-    # Modo demostración opcional (Docker / nube pública): siembra cuenta demo y barberos solo si la BD está vacía
-    if env_flag('BARBERSOFT_DEMO_MODE', False):
-        cursor.execute("SELECT COUNT(*) as count FROM clientes")
-        if cursor.fetchone()['count'] == 0:
-            demo_pwd = os.environ.get('BARBERSOFT_DEMO_PASSWORD', 'DemoBarber2026!')
+    # Modo demostración opcional (Docker / nube pública): siembra entorno completo con datos ficticios
+    if is_demo_mode():
+        demo_pwd_hash = generate_password_hash(get_demo_password())
+        cursor.execute("SELECT id_cliente FROM clientes WHERE correo = ?", (DEMO_ADMIN_EMAIL,))
+        admin_row = cursor.fetchone()
+        if not admin_row:
             cursor.execute(
                 "INSERT INTO clientes (nombre_completo, telefono, correo, contraseña, rol) VALUES (?, ?, ?, ?, ?)",
-                ('Administrador Demo', '+504 0000-0000', 'admin@barbersoft.demo', generate_password_hash(demo_pwd), 'admin')
+                ('Administrador Demo', '+504 2200-0000', DEMO_ADMIN_EMAIL, demo_pwd_hash, 'admin')
             )
-            cursor.execute(
-                "INSERT INTO clientes (nombre_completo, telefono, correo, contraseña, rol) VALUES (?, ?, ?, ?, ?)",
-                ('Carlos Cliente Demo', '+504 0000-0001', 'cliente@barbersoft.demo', generate_password_hash(demo_pwd), 'cliente')
-            )
+            admin_id = cursor.lastrowid
+        else:
+            admin_id = admin_row['id_cliente']
+
+        clientes_ficticios = [
+            ('Carlos Mendoza', '+504 9000-0101', 'carlos.mendoza@barbersoft.demo'),
+            ('Andrés Castillo', '+504 9000-0102', 'andres.castillo@barbersoft.demo'),
+            ('Diego Morales', '+504 9000-0103', 'diego.morales@barbersoft.demo'),
+            ('Javier Zelaya', '+504 9000-0104', 'javier.zelaya@barbersoft.demo'),
+            ('Fernando Mejía', '+504 9000-0105', 'fernando.mejia@barbersoft.demo'),
+            ('Sebastián Reyes', '+504 9000-0106', 'sebastian.reyes@barbersoft.demo'),
+        ]
+        cursor.execute("SELECT COUNT(*) as count FROM clientes WHERE rol = 'cliente'")
+        if cursor.fetchone()['count'] < 3:
+            for nombre, telefono, correo in clientes_ficticios:
+                cursor.execute(
+                    "INSERT OR IGNORE INTO clientes (nombre_completo, telefono, correo, contraseña, rol) VALUES (?, ?, ?, ?, 'cliente')",
+                    (nombre, telefono, correo, demo_pwd_hash)
+                )
+
         cursor.execute("SELECT COUNT(*) as count FROM barberos")
         if cursor.fetchone()['count'] == 0:
             cursor.executemany(
                 "INSERT INTO barberos (nombre_barbero, especialidad) VALUES (?, ?)",
-                [('Mateo Cruz', 'Fade & Barba Clásica'), ('Luis Hernández', 'Corte Ejecutivo & Diseño')]
+                [
+                    ('Mateo Cruz', 'Fade & Barba Clásica'),
+                    ('Luis Hernández', 'Corte Ejecutivo & Diseño'),
+                    ('Gabriel Ramos', 'Navaja Tradicional & Toalla Caliente'),
+                    ('Alejandro Pineda', 'Estilismo Moderno & Textura')
+                ]
+            )
+
+        # Sembrar citas ficticias realistas (hoy, mañana y ayer) si no hay citas
+        cursor.execute("SELECT COUNT(*) as count FROM citas")
+        if cursor.fetchone()['count'] == 0:
+            client_ids = [r['id_cliente'] for r in cursor.execute(
+                "SELECT id_cliente FROM clientes WHERE rol = 'cliente' ORDER BY id_cliente ASC"
+            ).fetchall()]
+            barber_ids = [r['id_barbero'] for r in cursor.execute(
+                "SELECT id_barbero FROM barberos WHERE activo = 1 ORDER BY id_barbero ASC"
+            ).fetchall()]
+            service_ids = [r['id_servicio'] for r in cursor.execute(
+                "SELECT id_servicio FROM servicios WHERE activo = 1 ORDER BY id_servicio ASC"
+            ).fetchall()]
+            if client_ids and barber_ids and service_ids:
+                now_day = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+                citas_seed = [
+                    (client_ids[0 % len(client_ids)], barber_ids[0 % len(barber_ids)], service_ids[1 % len(service_ids)], (now_day - timedelta(days=1) + timedelta(hours=16)).isoformat(timespec='minutes'), 'completada'),
+                    (client_ids[1 % len(client_ids)], barber_ids[1 % len(barber_ids)], service_ids[3 % len(service_ids)], (now_day + timedelta(hours=9, minutes=30)).isoformat(timespec='minutes'), 'completada'),
+                    (client_ids[2 % len(client_ids)], barber_ids[0 % len(barber_ids)], service_ids[1 % len(service_ids)], (now_day + timedelta(hours=11)).isoformat(timespec='minutes'), 'confirmada'),
+                    (client_ids[3 % len(client_ids)], barber_ids[2 % len(barber_ids)], service_ids[0 % len(service_ids)], (now_day + timedelta(hours=14, minutes=30)).isoformat(timespec='minutes'), 'confirmada'),
+                    (client_ids[4 % len(client_ids)], barber_ids[3 % len(barber_ids)], service_ids[2 % len(service_ids)], (now_day + timedelta(hours=16)).isoformat(timespec='minutes'), 'programada'),
+                    (client_ids[5 % len(client_ids)], barber_ids[1 % len(barber_ids)], service_ids[3 % len(service_ids)], (now_day + timedelta(days=1, hours=10)).isoformat(timespec='minutes'), 'confirmada'),
+                    (client_ids[0 % len(client_ids)], barber_ids[0 % len(barber_ids)], service_ids[0 % len(service_ids)], (now_day + timedelta(days=1, hours=15)).isoformat(timespec='minutes'), 'programada'),
+                ]
+                cursor.executemany(
+                    "INSERT INTO citas (id_cliente, id_barbero, id_servicio, fecha_hora, estado) VALUES (?, ?, ?, ?, ?)",
+                    citas_seed
+                )
+
+        # Sembrar facturas ficticias con líneas de productos para que Dashboard, Facturas y Reportes luzcan reales
+        cursor.execute("SELECT COUNT(*) as count FROM facturas")
+        if cursor.fetchone()['count'] == 0:
+            client_ids = [r['id_cliente'] for r in cursor.execute(
+                "SELECT id_cliente FROM clientes WHERE rol = 'cliente' ORDER BY id_cliente ASC"
+            ).fetchall()]
+            services = cursor.execute(
+                "SELECT id_servicio, nombre_servicio, precio FROM servicios WHERE activo = 1 ORDER BY id_servicio ASC"
+            ).fetchall()
+            products = cursor.execute(
+                "SELECT id_producto, nombre_producto, precio_venta FROM productos WHERE activo = 1 ORDER BY id_producto ASC"
+            ).fetchall()
+            if client_ids and services:
+                now_dt = datetime.now()
+                facturas_seed = [
+                    (0, 1, 'Efectivo', now_dt - timedelta(days=2, hours=3), [0]),
+                    (1, 3, 'Tarjeta de Crédito', now_dt - timedelta(days=1, hours=5), [1]),
+                    (2, 0, 'Transferencia', now_dt - timedelta(days=1, hours=1), []),
+                    (3, 2, 'Tarjeta de Débito', now_dt - timedelta(hours=4), [2]),
+                    (4, 3, 'Efectivo', now_dt - timedelta(hours=1), []),
+                ]
+                for c_idx, s_idx, metodo, fecha_dt, prod_indices in facturas_seed:
+                    svc = services[s_idx % len(services)]
+                    total = float(svc['precio'])
+                    chosen_products = []
+                    for p_idx in prod_indices:
+                        if products:
+                            pr = products[p_idx % len(products)]
+                            chosen_products.append(pr)
+                            total += float(pr['precio_venta'])
+                    cursor.execute(
+                        "INSERT INTO facturas (id_cliente, id_servicio, total_pagar, metodo_pago, fecha_emision, estado, precio_servicio, nombre_servicio) "
+                        "VALUES (?, ?, ?, ?, ?, 'pagada', ?, ?)",
+                        (
+                            client_ids[c_idx % len(client_ids)],
+                            svc['id_servicio'],
+                            round(total, 2),
+                            metodo,
+                            fecha_dt.strftime('%Y-%m-%d %H:%M:%S'),
+                            svc['precio'],
+                            svc['nombre_servicio']
+                        )
+                    )
+                    fac_id = cursor.lastrowid
+                    for pr in chosen_products:
+                        cursor.execute(
+                            "INSERT INTO factura_productos (id_factura, id_producto, nombre_producto, cantidad, precio_unitario) VALUES (?, ?, ?, 1, ?)",
+                            (fac_id, pr['id_producto'], pr['nombre_producto'], pr['precio_venta'])
+                        )
+
+        cursor.execute("SELECT COUNT(*) as count FROM auditoria_roles")
+        if cursor.fetchone()['count'] == 0 and admin_id:
+            cursor.execute(
+                "INSERT INTO auditoria_roles (actor_id, usuario_id, rol_anterior, rol_nuevo) VALUES (?, ?, 'cliente', 'admin')",
+                (admin_id, admin_id)
             )
 
     conn.commit()
@@ -467,6 +582,7 @@ def get_csrf_token():
 
 @app.context_processor
 def inject_security_context():
+    demo_enabled = is_demo_mode()
     return dict(
         csrf_token=get_csrf_token,
         csp_nonce=g.csp_nonce,
@@ -477,7 +593,10 @@ def inject_security_context():
         currency_symbol=APP_CURRENCY_SYMBOL,
         business_name=BUSINESS_NAME,
         business_address=BUSINESS_ADDRESS,
-        business_phone=BUSINESS_PHONE
+        business_phone=BUSINESS_PHONE,
+        demo_mode=demo_enabled,
+        demo_admin_email=(DEMO_ADMIN_EMAIL if demo_enabled else ''),
+        demo_admin_password=(get_demo_password() if demo_enabled else '')
     )
 
 @app.before_request
@@ -615,6 +734,38 @@ def login():
                 error = "Acceso denegado. Credenciales incorrectas."
 
     return render_template('login.html', error=error)
+
+@app.route('/demo-login', methods=['POST'])
+def demo_login():
+    """Acceso en 1 clic protegido por CSRF, habilitado únicamente cuando BARBERSOFT_DEMO_MODE=true."""
+    if not is_demo_mode():
+        abort(404)
+
+    db = conectar_db()
+    user = db.execute("SELECT * FROM clientes WHERE correo = ?", (DEMO_ADMIN_EMAIL,)).fetchone()
+    if not user:
+        db.execute(
+            "INSERT INTO clientes (nombre_completo, telefono, correo, contraseña, rol) VALUES (?, ?, ?, ?, 'admin')",
+            ('Administrador Demo', '+504 2200-0000', DEMO_ADMIN_EMAIL, generate_password_hash(get_demo_password()))
+        )
+        db.commit()
+        user = db.execute("SELECT * FROM clientes WHERE correo = ?", (DEMO_ADMIN_EMAIL,)).fetchone()
+    elif user['rol'] != 'admin':
+        db.execute("UPDATE clientes SET rol = 'admin' WHERE id_cliente = ?", (user['id_cliente'],))
+        db.commit()
+        user = db.execute("SELECT * FROM clientes WHERE correo = ?", (DEMO_ADMIN_EMAIL,)).fetchone()
+    db.close()
+
+    session.clear()
+    session.permanent = True
+    session['user_id'] = user['id_cliente']
+    session['user_name'] = user['nombre_completo']
+    session['user_email'] = user['correo']
+    session['user_role'] = user['rol']
+    session['_csrf_token'] = secrets.token_hex(32)
+
+    flash("Has ingresado en Modo Demo Público. Explora libremente todos los módulos con datos ficticios.", "success")
+    return redirect(url_for('dashboard'))
 
 @app.route('/logout', methods=['POST'])
 def logout():
@@ -773,6 +924,13 @@ def editar_cliente(id_cliente):
 
     db = conectar_db()
     cursor = db.cursor()
+
+    if is_demo_mode():
+        target_account = cursor.execute("SELECT correo FROM clientes WHERE id_cliente = ?", (id_cliente,)).fetchone()
+        if target_account and target_account['correo'] == DEMO_ADMIN_EMAIL:
+            db.close()
+            flash("En Modo Demo la cuenta principal de acceso público está protegida; puedes crear o editar otros clientes.", "warning")
+            return redirect(url_for('clientes'))
     
     # Verificar que el correo no esté ocupado por otro cliente
     cursor.execute("SELECT id_cliente FROM clientes WHERE correo = ? AND id_cliente != ?", (correo, id_cliente))
@@ -811,8 +969,12 @@ def eliminar_cliente(id_cliente):
 
     db = conectar_db()
     cursor = db.cursor()
-    cursor.execute("SELECT rol FROM clientes WHERE id_cliente = ?", (id_cliente,))
+    cursor.execute("SELECT rol, correo FROM clientes WHERE id_cliente = ?", (id_cliente,))
     cuenta = cursor.fetchone()
+    if is_demo_mode() and cuenta and cuenta['correo'] == DEMO_ADMIN_EMAIL:
+        db.close()
+        flash("En Modo Demo no se puede eliminar la cuenta principal de acceso público.", "warning")
+        return redirect(url_for('clientes'))
     if cuenta and cuenta['rol'] == 'admin':
         db.close()
         flash("Primero cambia esta cuenta a cliente desde Administración de usuarios.", "danger")
@@ -932,10 +1094,15 @@ def cambiar_rol_usuario(id_cliente):
 
     db = conectar_db()
     db.execute("BEGIN IMMEDIATE")
-    usuario = db.execute("SELECT rol FROM clientes WHERE id_cliente = ?", (id_cliente,)).fetchone()
+    usuario = db.execute("SELECT rol, correo FROM clientes WHERE id_cliente = ?", (id_cliente,)).fetchone()
     if not usuario:
         db.close()
         abort(404)
+    if is_demo_mode() and usuario['correo'] == DEMO_ADMIN_EMAIL:
+        db.rollback()
+        db.close()
+        flash("En Modo Demo la cuenta administradora principal no puede cambiar de rol.", "warning")
+        return redirect(url_for('usuarios'))
     if usuario['rol'] == 'admin' and nuevo_rol != 'admin':
         total_admins = db.execute("SELECT COUNT(*) FROM clientes WHERE rol = 'admin'").fetchone()[0]
         if total_admins <= 1:
@@ -1286,7 +1453,7 @@ def citas():
     clientes_list = cursor.fetchall()
     cursor.execute("SELECT id_barbero, nombre_barbero FROM barberos WHERE activo = 1")
     barberos_list = cursor.fetchall()
-    cursor.execute("SELECT id_servicio, nombre_servicio FROM servicios WHERE activo = 1")
+    cursor.execute("SELECT id_servicio, nombre_servicio, precio FROM servicios WHERE activo = 1")
     servicios_list = cursor.fetchall()
 
     db.close()

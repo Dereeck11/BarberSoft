@@ -6,15 +6,15 @@
 <div class="container py-5 text-center my-auto">
     <div class="row justify-content-center">
         <div class="col-md-7 col-lg-6">
-            <div class="card p-5 shadow-lg border-0" style="background: rgba(18, 18, 18, 0.95); border-radius: 16px; border: 1px solid rgba(197, 160, 89, 0.3) !important;">
-                <div class="mb-4">
-                    <span class="display-1 fw-bold text-gold" style="font-family: 'Playfair Display', serif;">{{ code }}</span>
+            <div class="apple-card p-5">
+                <div class="mb-3">
+                    <span class="display-1 fw-bold text-amber font-monospace">{{ code }}</span>
                 </div>
-                <h2 class="h3 text-white mb-3">{{ title }}</h2>
+                <h2 class="h3 text-white fw-bold mb-3">{{ title }}</h2>
                 <p class="text-muted mb-4">{{ message }}</p>
-                <div>
-                    <a href="{{ url_for('dashboard') }}" class="btn btn-gold px-4 py-2">
-                        <i class="fas fa-home me-2"></i>Volver al Panel Principal
+                <div class="d-flex justify-content-center gap-2 flex-wrap">
+                    <a href="{{ url_for('dashboard') if is_authenticated else url_for('login') }}" class="btn-apple-amber px-4 py-2">
+                        <i class="fas fa-home me-2"></i>{{ 'Volver al Panel Principal' if is_authenticated else 'Ir al Inicio de Sesión' }}
                     </a>
                 </div>
             </div>

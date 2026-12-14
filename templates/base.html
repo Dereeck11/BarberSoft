@@ -15,8 +15,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- FontAwesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Design System CSS (Cache Busting v2026.10) -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/barbersoft.css') }}?v=2026.10">
+    <!-- Design System CSS (Cache Busting v2026.11) -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/barbersoft.css') }}?v=2026.11">
     
     <style>
         .user-status-dot {
@@ -57,7 +57,7 @@
             </a>
 
             <!-- Menu Items Centrados -->
-            <div class="d-none d-xxl-flex align-items-center gap-1">
+            <div class="d-none d-xl-flex align-items-center gap-1">
                 <a class="apple-nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}">
                     <i class="fas fa-home"></i> Inicio
                 </a>
@@ -112,14 +112,14 @@
                 </form>
 
                 <!-- Mobile Menu Button -->
-                <button class="btn-apple-subtle d-xxl-none py-1 px-2" type="button" data-bs-toggle="collapse" data-bs-target="#mobileMenu" aria-label="Menu">
+                <button class="btn-apple-subtle d-xl-none py-1 px-2" type="button" data-bs-toggle="collapse" data-bs-target="#mobileMenu" aria-label="Menu">
                     <i class="fas fa-bars"></i>
                 </button>
             </div>
         </nav>
 
         <!-- Menu Desplegable Móvil -->
-        <div class="collapse d-xxl-none mt-2" id="mobileMenu">
+        <div class="collapse d-xl-none mt-2" id="mobileMenu">
             <div class="apple-card p-3 d-flex flex-column gap-1">
                 <a class="apple-nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}">Inicio</a>
                 <a class="apple-nav-link {% if request.endpoint in ['clientes', 'nuevo_cliente'] %}active{% endif %}" href="{{ url_for('clientes') }}">Clientes</a>
@@ -220,6 +220,19 @@
 
     <!-- Contenedor Principal de la Página -->
     <div class="page-content-wrapper flex-grow-1">
+        {% if is_authenticated and demo_mode %}
+        <div class="container-fluid px-lg-5 mb-3 no-print">
+            <div class="demo-ribbon">
+                <div class="demo-ribbon-copy">
+                    <span class="demo-ribbon-tag"><i class="fas fa-flask me-1"></i>Modo Demo Público</span>
+                    <span>Explora todos los módulos con datos ficticios: agenda citas, emite facturas, exporta CSV y revisa reportes libremente.</span>
+                </div>
+                <a href="https://github.com/Dereeck11/BarberSoft" target="_blank" rel="noopener noreferrer" class="demo-ribbon-link">
+                    <i class="fab fa-github"></i> Ver en GitHub
+                </a>
+            </div>
+        </div>
+        {% endif %}
         <!-- Notificaciones Flash Estilo Toast -->
         <div class="container-fluid px-lg-5 mt-2">
             {% with messages = get_flashed_messages(with_categories=true) %}
@@ -230,7 +243,7 @@
                                 <i class="fas {% if category == 'success' %}fa-circle-check text-emerald{% elif category in ['error', 'danger'] %}fa-triangle-exclamation text-rose{% else %}fa-circle-info text-amber{% endif %} fs-5"></i>
                                 <span class="text-white fw-medium">{{ message }}</span>
                             </div>
-                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                         </div>
                     {% endfor %}
                 {% endif %}

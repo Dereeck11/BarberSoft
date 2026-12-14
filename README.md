@@ -13,9 +13,9 @@
 ## Demo en Vivo (Gratis en Render)
 
 - **URL en producción:** https://barbersoft-demo.onrender.com
-- **Usuario demo (Admin):** `admin@barbersoft.demo`
-- **Contraseña demo:** `DemoBarber2026!`
-- *(Nota: hospedado en plan gratuito de Render; si estuvo inactivo más de 15 minutos, el primer arranque tarda ~30 segundos).*
+- **Acceso rápido:** Haz clic en el botón **"Entrar al Demo en 1 Clic"** en la pantalla de inicio de sesión (incluye citas, clientes, barberos, facturas y reportes con datos ficticios listos para explorar).
+- **Acceso manual (opcional):** `admin@barbersoft.demo` / `DemoBarber2026!`
+- *(Nota: hospedado en plan gratuito de Render; si estuvo inactivo más de 15 minutos, el primer arranque tarda ~30 segundos. El acceso en 1 clic solo se habilita con `BARBERSOFT_DEMO_MODE=true` y permanece desactivado en producción normal).*
 
 ![Dashboard de BarberSoft en producción](docs/dashboard_preview.png)
 
