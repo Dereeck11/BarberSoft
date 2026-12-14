@@ -585,15 +585,39 @@ body .text-rose { color: var(--rose-400) !important; }
 .apple-nav-wrapper { padding-inline: 16px; }
 .apple-navbar {
     max-width: min(100%, 1600px);
-    gap: 8px;
+    gap: 10px;
     background: rgba(36, 43, 37, 0.97);
     border-color: rgba(255, 255, 255, 0.12);
     box-shadow: 0 14px 38px -20px rgba(19, 30, 23, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
-.apple-navbar > .d-xl-flex { flex: 1; justify-content: center; min-width: 0; }
-.apple-navbar .apple-nav-link { padding: 7px 8px !important; font-size: 0.8rem; white-space: nowrap; }
-@media (min-width: 1400px) {
-    .apple-navbar .apple-nav-link { padding: 8px 11px !important; font-size: 0.84rem; }
+.apple-navbar .apple-brand,
+.apple-navbar .apple-nav-actions { flex: 0 0 auto; }
+.apple-navbar .apple-nav-links-strip {
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: center;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.apple-navbar .apple-nav-links-strip::-webkit-scrollbar { display: none; }
+.apple-navbar .apple-nav-link {
+    padding: 6px 8px !important;
+    font-size: 0.78rem !important;
+    gap: 5px;
+    white-space: nowrap;
+    flex: 0 0 auto;
+}
+.apple-navbar .apple-nav-link i { font-size: 0.75rem; }
+@media (min-width: 1480px) {
+    .apple-navbar .apple-nav-link {
+        padding: 7px 11px !important;
+        font-size: 0.84rem !important;
+        gap: 6px;
+    }
+}
+@media (min-width: 1200px) and (max-width: 1479.98px) {
+    .apple-navbar .apple-user-chip { max-width: 148px; padding-inline: 10px !important; }
+    .apple-navbar .btn-apple-spotlight { padding: 6px 10px; gap: 5px; }
 }
 .apple-navbar .apple-brand { white-space: nowrap; }
 .apple-brand-wordmark-accent { color: #d7ad66; }
@@ -909,7 +933,7 @@ body .text-rose { color: var(--rose-400) !important; }
 }
 
 /* Textos auxiliares pequeños de Bootstrap, incluidos datos y formularios. */
-body small, body .small, .apple-nav-link, .form-text { font-size: max(0.875rem, 14px); }
+body small, body .small, .form-text { font-size: max(0.875rem, 14px); }
 .table-modern thead th { font-size: 0.82rem; }
 .kbd-apple { font-size: 0.8rem; }
 :focus-visible { outline: 3px solid rgba(49, 109, 124, 0.72); outline-offset: 3px; }

@@ -15,8 +15,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- FontAwesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Design System CSS (Cache Busting v2026.11) -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/barbersoft.css') }}?v=2026.11">
+    <!-- Design System CSS (Cache Busting v2026.12) -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/barbersoft.css') }}?v=2026.12">
     
     <style>
         .user-status-dot {
@@ -57,7 +57,7 @@
             </a>
 
             <!-- Menu Items Centrados -->
-            <div class="d-none d-xl-flex align-items-center gap-1">
+            <div class="d-none d-xl-flex align-items-center gap-1 apple-nav-links-strip">
                 <a class="apple-nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}">
                     <i class="fas fa-home"></i> Inicio
                 </a>
@@ -88,11 +88,11 @@
             </div>
 
             <!-- Acciones Derecha: Spotlight Search + Perfil + Logout -->
-            <div class="d-flex align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2 apple-nav-actions">
                 <!-- Apple Spotlight Trigger (Cmd+K / Ctrl+K) -->
                 <button type="button" class="btn-apple-spotlight" id="openSpotlightBtn" title="Búsqueda rápida (Ctrl + K)">
                     <i class="fas fa-search"></i>
-                    <span class="d-none d-md-inline">Buscar</span>
+                    <span class="d-none d-xxl-inline">Buscar</span>
                     <kbd class="kbd-apple">⌘K</kbd>
                 </button>
 

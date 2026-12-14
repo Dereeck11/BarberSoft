@@ -99,7 +99,9 @@ def conectar_db():
 def inicializar_db():
     """Inicializa tablas ausentes, ejecuta migraciones y hashea contraseñas planas existentes."""
     conn = conectar_db()
+    conn.isolation_level = None
     cursor = conn.cursor()
+    cursor.execute("BEGIN IMMEDIATE")
     
     # 1. Tabla de Clientes
     cursor.execute("""
@@ -431,7 +433,7 @@ def inicializar_db():
                 (admin_id, admin_id)
             )
 
-    conn.commit()
+    cursor.execute("COMMIT")
     conn.close()
 
 # Ejecutar inicialización de BD
