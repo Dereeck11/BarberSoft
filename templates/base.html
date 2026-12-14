@@ -15,8 +15,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- FontAwesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Design System CSS (Cache Busting v2026.12) -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/barbersoft.css') }}?v=2026.12">
+    <!-- Design System CSS (Cache Busting v2026.13) -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/barbersoft.css') }}?v=2026.13">
     
     <style>
         .user-status-dot {
@@ -238,7 +238,7 @@
             {% with messages = get_flashed_messages(with_categories=true) %}
                 {% if messages %}
                     {% for category, message in messages %}
-                        <div class="apple-card p-3 d-flex align-items-center justify-content-between mb-3 border-{{ 'success' if category == 'success' else ('danger' if category in ['error', 'danger'] else 'warning') }} border-opacity-50" role="alert" style="border-radius: 16px;">
+                        <div class="alert apple-card p-3 d-flex align-items-center justify-content-between mb-3 border-{{ 'success' if category == 'success' else ('danger' if category in ['error', 'danger'] else 'warning') }} border-opacity-50" role="alert" style="border-radius: 16px;">
                             <div class="d-flex align-items-center gap-3">
                                 <i class="fas {% if category == 'success' %}fa-circle-check text-emerald{% elif category in ['error', 'danger'] %}fa-triangle-exclamation text-rose{% else %}fa-circle-info text-amber{% endif %} fs-5"></i>
                                 <span class="text-white fw-medium">{{ message }}</span>

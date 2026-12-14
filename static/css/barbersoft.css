@@ -615,7 +615,13 @@ body .text-rose { color: var(--rose-400) !important; }
         gap: 6px;
     }
 }
-@media (min-width: 1200px) and (max-width: 1479.98px) {
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+    .apple-navbar .apple-nav-link i { display: none; }
+    .apple-navbar .apple-nav-link { padding: 6px 8px !important; font-size: 0.78rem !important; }
+    .apple-navbar .apple-user-chip { max-width: 144px; padding-inline: 10px !important; }
+    .apple-navbar .btn-apple-spotlight { padding: 6px 10px; gap: 5px; }
+}
+@media (min-width: 1400px) and (max-width: 1479.98px) {
     .apple-navbar .apple-user-chip { max-width: 148px; padding-inline: 10px !important; }
     .apple-navbar .btn-apple-spotlight { padding: 6px 10px; gap: 5px; }
 }
