@@ -1,0 +1,28 @@
+name: BarberSoft CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test-and-security-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Compile Python bytecode
+        run: python -m py_compile app.py backup_db.py restore_db.py tests/test_smoke.py
+
+      - name: Run automated OWASP & backup/restore smoke tests
+        run: python -m unittest discover -s tests -v
